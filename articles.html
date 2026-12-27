@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Useful Articles — BAS Charity International</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 12px 48px;
+      background: #050505;
+      color: #F1F3F5;
+      font-family: Georgia, Arial, serif;
+      line-height: 1.65;
+    }
+    .container {
+      width: 96%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .header-box {
+      background: #121212;
+      border: 1px solid #AEB4BC;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-box h1 {
+      margin: 0;
+      font-size: clamp(20px, 4vw, 28px);
+      color: #FFFFFF;
+    }
+    .header-box p {
+      margin: 4px 0 0;
+      color: #AEB4BC;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+    .back-btn {
+      padding: 10px 16px;
+      background: linear-gradient(145deg, #5b6066, #3f444a, #292d32);
+      color: #F1F3F5;
+      border: 1.5px solid #bfc4c9;
+      border-radius: 10px;
+      text-decoration: none;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .section-title {
+      margin: 24px 0 12px;
+      font-size: 18px;
+      color: #FFD700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #333;
+      padding-bottom: 6px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #121212;
+      border: 1px solid #AEB4BC;
+      border-left: 6px solid #AEB4BC;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 6px;
+      color: #FFFFFF;
+      font-size: 20px;
+    }
+    .card p {
+      margin: 0;
+      color: #d7dce2;
+      font-size: 15px;
+    }
+    .open-btn {
+      align-self: flex-start;
+      padding: 9px 16px;
+      background: linear-gradient(145deg, #5b6066, #3f444a, #292d32);
+      color: #00FF66;
+      border: 1px solid #bfc4c9;
+      border-radius: 9px;
+      text-decoration: none;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .note-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: #101010;
+      border: 1px dashed #666;
+      border-radius: 12px;
+      color: #cfd5dc;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 32px;
+      color: #FFD700;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-box">
+      <div>
+        <h1>USEFUL ARTICLES</h1>
+        <p>BAS CHARITY INTERNATIONAL — Portals, Learning &amp; Reading Hub</p>
+      </div>
+      <a href="index.html" class="back-btn">&larr; Home</a>
+    </div>
+
+    <!-- PART 1: SCRIPTURES & LEARNING (IN REQUESTED ORDER) -->
+    <div class="section-title">Portals &amp; Learning</div>
+    <div class="stack">
+      <div class="card">
+        <div>
+          <h2>Al-Quran</h2>
+          <p>Read &amp; explore the Holy Quran portal.</p>
+        </div>
+        <a class="open-btn" href="https://quran.bashaty.com" target="_blank" rel="noopener noreferrer">Open &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Bhagavad Gita</h2>
+          <p>Read &amp; explore the Bhagavad Gita portal (API / reader ready).</p>
+        </div>
+        <a class="open-btn" href="gita.html">Open &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Holy Bible</h2>
+          <p>Read &amp; explore the Holy Bible portal (API / reader ready).</p>
+        </div>
+        <a class="open-btn" href="bible.html">Open &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Free Hypnotic Spoken English</h2>
+          <p>Spoken English learning portal &amp; practice lessons.</p>
+        </div>
+        <a class="open-btn" href="spoken-english.html">Open &rarr;</a>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>Contribution Note:</strong> Free public APIs can power scripture views, and community-provided Malayalam translations can be added step by step later.
+    </div>
+
+    <!-- PART 2: COMMON ARTICLES -->
+    <div class="section-title">Articles</div>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>Article 1</h3>
+          <p>Long-form article loaded via <code>article1.js</code>.</p>
+        </div>
+        <a class="open-btn" href="article.html?id=1">Read &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>Article 2</h3>
+          <p>Long-form article loaded via <code>article2.js</code>.</p>
+        </div>
+        <a class="open-btn" href="article.html?id=2">Read &rarr;</a>
+      </div>
+    </div>
+
+    <div class="footer-note">YOUR PURCHASE SATISFIES A HUNGER&trade;</div>
+  </div>
+</body>
+</html>
