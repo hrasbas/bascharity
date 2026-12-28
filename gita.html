@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="sa" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -334,9 +334,9 @@
     const THEME_LABELS = { emerald: "Emerald", dark: "Dark", gold: "Gold", blue: "Blue" };
     const CHAPTER_COUNTS = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];
 
-    // Optional manual Malayalam overrides ("chapter:verse")
     const ML_OVERRIDES = {};
     const ML_CACHE_PREFIX = "bas_gita_ml_v1_";
+    let githubGitaCache = null;
 
     const stage = document.getElementById("stage");
     const chapterTitle = document.getElementById("chapterTitle");
@@ -377,38 +377,76 @@
       ).join("");
     }
 
-    async function fetchChapterFromApi(ch) {
-      const chRes = await fetch(`https://vedicscriptures.in/chapter/${ch}`);
-      if (!chRes.ok) throw new Error("Chapter API failed");
-      const chMeta = await chRes.json();
-      const total = chMeta.verses_count || CHAPTER_COUNTS[ch - 1] || 10;
+    function fetchWithTimeout(url, ms = 7000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
 
-      const requests = [];
-      for (let v = 1; v <= total; v++) {
-        requests.push(
-          fetch(`https://vedicscriptures.in/slok/${ch}/${v}`)
-            .then(r => (r.ok ? r.json() : null))
-            .catch(() => null)
-        );
+    async function fetchChapterFromApi(ch) {
+      const endpoints = [
+        async () => {
+          const chRes = await fetchWithTimeout(`https://vedicscriptures.in/chapter/${ch}`);
+          if (!chRes.ok) throw new Error("vedicscriptures chapter failed");
+          const chMeta = await chRes.json();
+          const total = chMeta.verses_count || CHAPTER_COUNTS[ch - 1] || 10;
+
+          const requests = [];
+          for (let v = 1; v <= total; v++) {
+            requests.push(
+              fetchWithTimeout(`https://vedicscriptures.in/slok/${ch}/${v}`)
+                .then(r => (r.ok ? r.json() : null))
+                .catch(() => null)
+            );
+          }
+          const results = await Promise.all(requests);
+          const list = results
+            .map((d, idx) => d ? ({
+              verse: idx + 1,
+              text: d.slok || d.transliteration || "",
+              en: d.siva?.et || d.purohit?.et || d.chinmay?.hc || d.rams?.et || ""
+            }) : null)
+            .filter(Boolean);
+
+          if (!list.length) throw new Error("empty");
+          sourceBadge.textContent = "vedicscriptures.in";
+          return { title: `Chapter ${ch} — ${chMeta.name || chMeta.translation || ""}`, verses: list };
+        },
+        async () => {
+          if (!githubGitaCache) {
+            const res = await fetchWithTimeout("https://raw.githubusercontent.com/gita/gita/master/data/verses.json", 10000);
+            if (!res.ok) throw new Error("github gita json failed");
+            githubGitaCache = await res.json();
+          }
+          const filtered = githubGitaCache.filter(item => Number(item.chapter_number) === Number(ch));
+          if (!filtered.length) throw new Error("no chapter verses");
+          sourceBadge.textContent = "GitHub JSON";
+          return {
+            title: `Chapter ${ch}`,
+            verses: filtered.map(v => ({
+              verse: Number(v.verse_number),
+              text: v.text || v.transliteration || "",
+              en: v.meaning || v.word_meanings || ""
+            }))
+          };
+        }
+      ];
+
+      for (const fn of endpoints) {
+        try {
+          return await fn();
+        } catch {}
       }
 
-      const results = await Promise.all(requests);
-      const list = results
-        .map((d, idx) => {
-          if (!d) return null;
-          return {
-            verse: idx + 1,
-            text: d.slok || d.transliteration || "",
-            en: d.siva?.et || d.purohit?.et || d.chinmay?.hc || d.rams?.et || "English meaning unavailable."
-          };
-        })
-        .filter(Boolean);
-
-      if (!list.length) throw new Error("Empty verses");
-      sourceBadge.textContent = "Live API";
+      sourceBadge.textContent = "Fallback";
+      const count = CHAPTER_COUNTS[ch - 1] || 10;
       return {
-        title: `Chapter ${ch} — ${chMeta.name || chMeta.translation || ""}`,
-        verses: list
+        title: `Chapter ${ch} (Offline Fallback)`,
+        verses: Array.from({ length: count }, (_, i) => ({
+          verse: i + 1,
+          text: `श्रीमद्भगवद्गीता — अध्याय ${ch}, श्लोक ${i + 1}`,
+          en: "Live API unreachable due to network or CORS. Check internet / VPN and try again."
+        }))
       };
     }
 
@@ -418,14 +456,14 @@
       const cached = localStorage.getItem(ML_CACHE_PREFIX + key);
       if (cached) return cached;
 
-      if (!autoMlToggle.checked || !englishText) {
+      if (!autoMlToggle.checked || !englishText || englishText.startsWith("Live API unreachable")) {
         return "Malayalam translation not loaded.";
       }
 
       try {
         const trimmed = englishText.slice(0, 480);
         const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|ml`;
-        const res = await fetch(url);
+        const res = await fetchWithTimeout(url, 6500);
         if (!res.ok) throw new Error("ML API failed");
         const data = await res.json();
         const translated = data?.responseData?.translatedText;
@@ -443,30 +481,24 @@
       currentChapter = Number(ch);
       container.innerHTML = `<div style="text-align:center;color:var(--gold);padding:2rem;">Loading from API...</div>`;
 
-      try {
-        const data = await fetchChapterFromApi(currentChapter);
-        verses = data.verses;
-        chapterTitle.textContent = data.title;
-        container.innerHTML = "";
+      const data = await fetchChapterFromApi(currentChapter);
+      verses = data.verses;
+      chapterTitle.textContent = data.title;
+      container.innerHTML = "";
 
-        verses.forEach((v, i) => {
-          const card = document.createElement("div");
-          card.className = "verse";
-          card.id = `verse-${i}`;
-          card.innerHTML = `
-            <div class="verse-num">Chapter ${currentChapter} • Verse ${v.verse}</div>
-            <div class="verse-sa">${v.text}</div>
-          `;
-          card.addEventListener("click", () => selectVerse(i, true));
-          container.appendChild(card);
-        });
+      verses.forEach((v, i) => {
+        const card = document.createElement("div");
+        card.className = "verse";
+        card.id = `verse-${i}`;
+        card.innerHTML = `
+          <div class="verse-num">Chapter ${currentChapter} • Verse ${v.verse}</div>
+          <div class="verse-sa">${v.text}</div>
+        `;
+        card.addEventListener("click", () => selectVerse(i, true));
+        container.appendChild(card);
+      });
 
-        selectVerse(0, false);
-      } catch {
-        sourceBadge.textContent = "API Error";
-        chapterTitle.textContent = `Chapter ${currentChapter}`;
-        container.innerHTML = `<div style="text-align:center;color:#fca5a5;padding:2rem;">API load failed. Check internet / CORS and try again.</div>`;
-      }
+      selectVerse(0, false);
     }
 
     async function renderMeaning(idx, useDelay = true) {
