@@ -1,30 +1,24 @@
-// Auto-first Gita JS loader & cache (no manual verse copying required)
-window.GITA_JS_CACHE = window.GITA_JS_CACHE || {};
-window.GITA_JS_MIRRORS = [
-  "https://cdn.jsdelivr.net/gh/gita/gita@master/data/verses.json",
-  "https://raw.githubusercontent.com/gita/gita@master/data/verses.json"
+window.GITA_DATA = window.GITA_DATA || {};
+window.GITA_DATA.parts = window.GITA_DATA.parts || {};
+window.GITA_DATA.parts["1"] = [
+  { chapter: 1, verse: 1, sa: "धृतराष्ट्र उवाच | धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः | मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ||", en: "Dhritarashtra said: What did my sons and the sons of Pandu do on the sacred field of Kurukshetra?", ml: "ധൃതരാഷ്ട്രർ പറഞ്ഞു: കുരുക്ഷേത്രത്തിൽ ഒത്തുകൂടിയ എന്റെ മക്കളും പാണ്ഡവന്മാരും എന്താണ് ചെയ്തത്?" },
+  { chapter: 1, verse: 2, sa: "सञ्जय उवाच | दृष्ट्वा तु पाण्डवानीकं व्यूढं दुर्योधनस्तदा | आचार्यमुपसङ्गम्य राजा वचनमब्रवीत् ||", en: "Sanjaya said: Seeing the Pandava army arrayed, Duryodhana approached Drona and spoke.", ml: "സഞ്ജയൻ പറഞ്ഞു: പാണ്ഡവസേന അണിനിരന്നത് കണ്ട് ദുര്യോധനൻ ദ്രോണരുടെ അടുത്തെത്തി പറഞ്ഞു." },
+  { chapter: 1, verse: 3, sa: "पश्यैतां पाण्डुपुत्राणामाचार्य महतीं चमूम् | व्यूढां द्रुपदपुत्रेण तव शिष्येण धीमता ||", en: "Behold this mighty army of the Pandavas arrayed by Drupada's son, your wise disciple.", ml: "ആചാര്യാ, അങ്ങയുടെ ശിഷ്യൻ ദ്രുപദപുത്രൻ അണിനിരത്തിയ ഈ വലിയ സൈന്യം കാണുക." },
+  { chapter: 1, verse: 4, sa: "अत्र शूरा महेष्वासा भीमार्जुनसमा युधि | युयुधानो विराटश्च द्रुपदश्च महारथः ||", en: "Here are heroes with mighty bows, equal to Bhima and Arjuna in battle.", ml: "ഇവിടെ ഭീമാർജ്ജുനന്മാരോട് തുല്യരായ മഹാവീരന്മാരും വില്ലാളികളും ഉണ്ട്." },
+  { chapter: 1, verse: 5, sa: "धृष्टकेतुश्चेकितानः काशिराजश्च वीर्यवान् | पुरुजित्कुन्तिभोजश्च शैब्यश्च नरपुङ्गवः ||", en: "Dhrishtaketu, Chekitana, the valiant king of Kashi, Purujit, Kuntibhoja, and Shaibya.", ml: "ധൃഷ്ടകേതു, ചേകിതാനൻ, കാശിരാജാവ്, പുരുജിത്ത്, കുന്തിഭോജൻ, ശൈബ്യൻ എന്നിവർ." },
+  { chapter: 1, verse: 6, sa: "युधामन्युश्च विक्रान्त उत्तमौजाश्च वीर्यवान् | सौभद्रो द्रौपदेयाश्च सर्व एव महारथाः ||", en: "Yudhamanyu, Uttamaujas, Subhadra's son, and Draupadi's sons, all great charioteers.", ml: "യുധാമന്യു, ഉത്തമൗജസ്സ്, സുഭദ്രാപുത്രൻ, ദ്രൗപതിപുത്രന്മാർ എന്നിവരും മഹാരഥന്മാരാണ്." },
+  { chapter: 1, verse: 7, sa: "अस्माकं तु विशिष्टा ये तान्निबोध द्विजोत्तम | नायका मम सैन्यस्य संज्ञार्थं तान्ब्रवीमि ते ||", en: "Know also those who are distinguished on our side, O best of brahmanas.", ml: "നമ്മുടെ പക്ഷത്തുള്ള പ്രധാന നായകരെയും അറിയുക, ബ്രാഹ്മണശ്രേഷ്ഠാ." },
+  { chapter: 1, verse: 8, sa: "भवान्भीष्मश्च कर्णश्च कृपश्च समितिञ्जयः | अश्वत्थामा विकर्णश्च सौमदत्तिस्तथैव च ||", en: "Yourself, Bhishma, Karna, Kripa, Ashvatthama, Vikarna, and Somadatta's son.", ml: "അങ്ങ്, ഭീഷ്മർ, കർണ്ണൻ, കൃപർ, അശ്വത്ഥാമാവ്, വികർണ്ണൻ, സൗമദത്തി എന്നിവർ." },
+  { chapter: 1, verse: 9, sa: "अन्ये च बहवः शूरा मदर्थे त्यक्तजीविताः | नानाशस्त्रप्रहरणाः सर्वे युद्धविशारदाः ||", en: "Many other heroes skilled in weapons have given up their lives for my sake.", ml: "എനിക്കായി ജീവൻ ത്യജിക്കാൻ തയ്യാറായ പല വീരന്മാരും ആയുധവിദഗ്ധരും ഉണ്ട്." },
+  { chapter: 1, verse: 10, sa: "अर्याप्तं तदस्माकं बलं भीष्माभिरक्षितम् | पर्याप्तं त्विदमेतेषां बलं भीमाभिरक्षितम् ||", en: "Our force guarded by Bhishma is immeasurable; theirs guarded by Bhima is limited.", ml: "ഭീഷ്മരാൽ സംരക്ഷിതമായ നമ്മുടെ സേന അപരിമിതമാണ്; ഭീമനാൽ സംരക്ഷിതമായത് പരിമിതവും." },
+  { chapter: 1, verse: 11, sa: "अयनेषु च सर्वेषु यथाभागमवस्थिताः | भीष्ममेवाभिरक्षन्तु भवन्तः सर्व एव हि ||", en: "Occupying your respective positions, all of you guard Bhishma alone.", ml: "എല്ലാവരും സ്വന്തം സ്ഥാനങ്ങളിൽ നിലയുറപ്പിച്ച് ഭീഷ്മരെ സംരക്ഷിക്കുക." },
+  { chapter: 1, verse: 12, sa: "तस्य सञ्जनयन्हर्षं कुरुवृद्धः पितामहः | सिंहनादं विनद्योच्चैः शङ्खं दध्मौ प्रतापवान् ||", en: "To cheer him, the valiant grandsire Bhishma roared like a lion and blew his conch.", ml: "ദുര്യോധനനെ സന്തോഷിപ്പിക്കാൻ ഭീഷ്മർ സിംഹനാദം മുഴക്കി ശംഖ് ഊതി." },
+  { chapter: 1, verse: 13, sa: "ततः शङ्खाश्च भेर्यश्च पणवानकगोमुखाः | सहसैवाभ्यहन्यन्त स शब्दस्तुमुलोऽभवत् ||", en: "Then conches, drums, cymbals, and horns sounded together in a tumult.", ml: "തുടർന്ന് ശംഖുകളും ചെണ്ടകളും വാദ്യങ്ങളും ഒന്നിച്ച് മുഴങ്ങി വലിയ ശബ്ദമുണ്ടായി." },
+  { chapter: 1, verse: 14, sa: "ततः श्वेतैर्हयैर्युक्ते महति स्यन्दने स्थितौ | माधवः पाण्डवश्चैव दिव्यौ शङ्खौ प्रदध्मतुः ||", en: "Then Krishna and Arjuna, in their great chariot drawn by white horses, blew divine conches.", ml: "വെളുത്ത കുതിരകളെ കെട്ടിയ രഥത്തിൽ കൃഷ്ണനും അർജ്ജുനനും ദിവ്യശംഖുകൾ മുഴക്കി." },
+  { chapter: 1, verse: 15, sa: "पाञ्चजन्यं हृषीकेशो देवदत्तं धनञ्जयः | पौण्ड्रं दध्मौ महाशङ्खं भीमकर्मा वृकोदरः ||", en: "Krishna blew Panchajanya, Arjuna Devadatta, and Bhima the great conch Paundra.", ml: "കൃഷ്ണൻ പാഞ്ചജന്യവും അർജ്ജുനൻ ദേവദത്തവും ഭീമൻ പൗണ്ഡ്രവും ഊതി." },
+  { chapter: 1, verse: 16, sa: "अनन्तविजयं राजा कुन्तीपुत्रो युधिष्ठिरः | नकुलः सहदेवश्च सुघोषमणिपुष्पकौ ||", en: "King Yudhishthira blew Anantavijaya; Nakula and Sahadeva blew their conches.", ml: "യുധിഷ്ഠിരൻ അനന്തവിജയവും നകുലനും സഹദേവനും അവരുടെ ശംഖുകളും ഊതി." },
+  { chapter: 1, verse: 17, sa: "काश्यश्च परमेष्वासः शिखण्डी च महारथः | धृष्टद्युम्नो विराटश्च सात्यकिश्चापराजितः ||", en: "Kashi's king, Shikhandi, Dhristadyumna, Virata, and the unconquered Satyaki.", ml: "കാശിരാജാവ്, ശിഖണ്ഡി, ധൃഷ്ടദ്യുമ്നൻ, വിരാടൻ, സാത്യകി എന്നിവരും." },
+  { chapter: 1, verse: 18, sa: "द्रुपदो द्रौपदेयाश्च सर्वशः पृथिवीपते | सौभद्रश्च महाबाहुः शङ्खान्दध्मुः पृथक्पृथक् ||", en: "Drupada, Draupadi's sons, and Subhadra's son each blew their conches.", ml: "ദ്രുപദനും ദ്രൗപതിപുത്രന്മാരും സുഭദ്രാപുത്രനും വെവ്വേറെ ശംഖുകൾ മുഴക്കി." },
+  { chapter: 1, verse: 19, sa: "स घोषो धार्तराष्ट्राणां हृदयानि व्यदारयत् | नभश्च पृथिवीं चैव तुमुलो व्यनुनादयन् ||", en: "That uproar rent the hearts of Dhritarashtra's sons, echoing through sky and earth.", ml: "ആ ശബ്ദം ആകാശവും ഭൂമിയും മുഴക്കി ധൃതരാഷ്ട്രപുത്രന്മാരുടെ ഹൃദയം പിളർത്തി." },
+  { chapter: 1, verse: 20, sa: "अथ व्यवस्थितान्दृष्ट्वा धार्तराष्ट्रानकपिध्वजः | प्रवृत्ते शस्त्रसम्पाते धनुरुद्यम्य पाण्डवः ||", en: "Then Arjuna, seeing Dhritarashtra's sons arrayed, raised his bow as battle began.", ml: "അപ്പോൾ അണിനിരന്ന കൗരവരെ കണ്ട് അർജ്ജുനൻ വില്ലുയർത്തി." }
 ];
-
-window.saveGitaChapterToJsCache = function (chapter, verses) {
-  try {
-    window.GITA_JS_CACHE[Number(chapter)] = verses;
-    localStorage.setItem("bas_gita_ch_v1_" + Number(chapter), JSON.stringify(verses));
-  } catch {}
-};
-
-window.readGitaChapterFromJsCache = function (chapter) {
-  const ch = Number(chapter);
-  if (Array.isArray(window.GITA_JS_CACHE[ch]) && window.GITA_JS_CACHE[ch].length) {
-    return window.GITA_JS_CACHE[ch];
-  }
-  try {
-    const raw = localStorage.getItem("bas_gita_ch_v1_" + ch);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length) {
-      window.GITA_JS_CACHE[ch] = parsed;
-      return parsed;
-    }
-  } catch {}
-  return null;
-};
