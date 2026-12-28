@@ -1,1 +1,580 @@
+<!DOCTYPE html>
+<html lang="sa" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAS Charity Gita | Reader & Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0b1f18;
+      --bg-2: #09120f;
+      --card: #121c18;
+      --gold: #d4af37;
+      --active-green: #4ade80;
+      --text: #f7f4ea;
+      --dim: rgba(247, 244, 234, 0.34);
+      --border: rgba(212, 175, 55, 0.24);
+      --controls-h: 112px;
+    }
 
+    body[data-theme="dark"] { --bg-1: #171717; --bg-2: #0b0b0b; --card: #141414; --active-green: #6ee7b7; }
+    body[data-theme="gold"] { --bg-1: #231b0b; --bg-2: #0e0c08; --card: #19150d; --active-green: #fde047; }
+    body[data-theme="blue"] { --bg-1: #0d1d31; --bg-2: #070d16; --card: #101926; --active-green: #38bdf8; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #080c0a;
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 46px;
+      background: #101613;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+    .brand { font-size: 0.88rem; font-weight: 700; color: var(--gold); }
+    .brand span { color: var(--text); font-weight: 400; font-size: 0.75rem; opacity: 0.75; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .home-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.74rem;
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: #18221d;
+    }
+    .meta-pill {
+      font-size: 0.72rem;
+      color: var(--active-green);
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 165px 1fr 165px;
+      gap: 10px;
+      padding: 8px 10px calc(var(--controls-h) + 14px);
+      overflow: hidden;
+    }
+
+    .ad-slot {
+      background: var(--card);
+      border: 1px dashed rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      color: rgba(247, 244, 234, 0.5);
+      font-size: 0.72rem;
+      gap: 4px;
+    }
+    .ad-slot strong { color: var(--gold); font-size: 0.76rem; }
+
+    @media (max-width: 980px) {
+      :root { --controls-h: 158px; }
+      .layout { grid-template-columns: 1fr; padding: 6px 8px calc(var(--controls-h) + 12px); }
+      .ad-slot { display: none; }
+    }
+
+    .center-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 130px;
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top, var(--bg-1) 0%, var(--bg-2) 100%);
+      font-family: 'Noto Sans Devanagari', serif;
+      padding: 18px 16px 40px;
+    }
+
+    .chapter-title {
+      text-align: center;
+      font-size: clamp(1.2rem, 2.3vw, 1.9rem);
+      color: var(--gold);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .verse {
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      background: rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .verse.active {
+      border-color: var(--active-green);
+      background: rgba(74, 222, 128, 0.08);
+    }
+    body.dim-mode .verse:not(.active) { opacity: 0.45; }
+
+    .verse-num {
+      display: inline-block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .verse-sa {
+      font-size: clamp(1.25rem, 2.4vw, 2rem);
+      line-height: 1.95;
+      color: var(--text);
+      text-align: center;
+    }
+    .verse.active .verse-sa { color: var(--active-green); }
+
+    body.meaning-only .verse:not(.active) { display: none; }
+
+    .meaning-panel {
+      display: none;
+      flex: 1;
+      min-height: 120px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(16, 26, 22, 0.98);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      font-size: 0.94rem;
+      line-height: 1.6;
+      font-family: 'Noto Sans Malayalam', system-ui, sans-serif;
+    }
+    .meaning-panel.show { display: block; }
+    .meaning-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .meaning-body {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .meaning-body.waiting { opacity: 0; transform: translateY(8px); }
+    .meaning-ml { color: var(--text); margin-bottom: 8px; }
+    .meaning-en { color: rgba(247, 244, 234, 0.82); font-size: 0.86rem; }
+    .meaning-waiting-note {
+      color: rgba(212, 175, 55, 0.85);
+      font-size: 0.82rem;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(12, 18, 15, 0.98);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 7px 9px;
+      border-radius: 14px;
+      font-size: 11px;
+      width: min(97vw, 980px);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; }
+
+    select, input[type="number"], button {
+      background: #1a241f;
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    input[type="number"] { width: 58px; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--gold); color: #111; border: none; padding: 5px 11px; border-radius: 999px; }
+    button.active-toggle { background: var(--active-green); color: #09120f; border: none; }
+    label { display: inline-flex; align-items: center; gap: 3px; color: rgba(247,244,234,0.8); }
+
+    .settings-fab {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 45;
+      display: none;
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+
+    body.hide-mode .topbar,
+    body.hide-mode .ad-slot,
+    body.hide-mode .controls { display: none !important; }
+    body.hide-mode .layout { grid-template-columns: 1fr; padding: 0; }
+    body.hide-mode .stage { border-radius: 0; border: none; flex: 1; }
+    body.hide-mode .settings-fab { display: inline-flex; align-items: center; gap: 6px; }
+  </style>
+</head>
+<body data-theme="emerald">
+  <header class="topbar">
+    <div class="brand">BAS CHARITY GITA <span>| API Reader</span></div>
+    <div class="top-actions">
+      <a class="home-link" href="articles.html">Articles</a>
+      <div class="meta-pill" id="statusPill">Chapter 1 • Verse 1</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="ad-slot">
+      <strong>Banner Slot</strong>
+      <span>Halal / AdSense</span>
+    </aside>
+
+    <div class="center-column">
+      <section class="stage" id="stage">
+        <div class="chapter-title" id="chapterTitle">Loading Chapter 1...</div>
+        <div id="versesContainer"></div>
+      </section>
+
+      <section class="meaning-panel" id="meaningPanel">
+        <div class="meaning-header">
+          <span id="meaningTitle">Chapter 1 • Verse 1</span>
+          <span id="sourceBadge">API</span>
+        </div>
+        <div class="meaning-waiting-note" id="meaningWaitingNote" style="display:none;">Meaning will appear shortly...</div>
+        <div class="meaning-body" id="meaningBody">
+          <div class="meaning-ml" id="meaningMl"></div>
+          <div class="meaning-en" id="meaningEn"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ad-slot">
+      <strong>Banner Slot</strong>
+      <span>Charity / Info</span>
+    </aside>
+  </main>
+
+  <button class="settings-fab" id="settingsFab" type="button">Settings</button>
+
+  <div class="controls" id="controlsBar">
+    <div class="row">
+      <select id="chapterSelect"></select>
+      <button id="prevBtn">Prev</button>
+      <button id="playBtn" class="primary">Auto-Step</button>
+      <button id="nextBtn">Next</button>
+      <button id="themeBtn">Theme: Emerald</button>
+      <button id="dimBtn">Dim Mode</button>
+      <select id="langSelect" title="Meaning Language">
+        <option value="both">ML + EN</option>
+        <option value="ml">Malayalam</option>
+        <option value="en">English</option>
+      </select>
+      <label>Delay:
+        <select id="delaySelect">
+          <option value="0">Instant</option>
+          <option value="2000">2s</option>
+          <option value="3000" selected>3s</option>
+          <option value="5000">5s</option>
+        </select>
+      </label>
+      <button id="meaningBtn">Meaning</button>
+      <button id="hideBtn">Hide</button>
+    </div>
+
+    <div class="row">
+      <label>Step (sec): <input type="number" id="stepSec" min="3" max="60" value="8"></label>
+      <label><input type="checkbox" id="loopChapter"> Loop Chapter</label>
+      <label><input type="checkbox" id="autoMlToggle" checked> Auto ML API</label>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = ["emerald", "dark", "gold", "blue"];
+    const THEME_LABELS = { emerald: "Emerald", dark: "Dark", gold: "Gold", blue: "Blue" };
+    const CHAPTER_COUNTS = [47,72,43,42,29,47,30,28,34,42,55,20,35,27,20,24,28,78];
+
+    // Optional manual Malayalam overrides ("chapter:verse")
+    const ML_OVERRIDES = {};
+    const ML_CACHE_PREFIX = "bas_gita_ml_v1_";
+
+    const stage = document.getElementById("stage");
+    const chapterTitle = document.getElementById("chapterTitle");
+    const container = document.getElementById("versesContainer");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const prevBtn = document.getElementById("prevBtn");
+    const playBtn = document.getElementById("playBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const themeBtn = document.getElementById("themeBtn");
+    const dimBtn = document.getElementById("dimBtn");
+    const langSelect = document.getElementById("langSelect");
+    const delaySelect = document.getElementById("delaySelect");
+    const meaningBtn = document.getElementById("meaningBtn");
+    const hideBtn = document.getElementById("hideBtn");
+    const settingsFab = document.getElementById("settingsFab");
+    const stepSecEl = document.getElementById("stepSec");
+    const loopChapterEl = document.getElementById("loopChapter");
+    const autoMlToggle = document.getElementById("autoMlToggle");
+    const statusPill = document.getElementById("statusPill");
+    const sourceBadge = document.getElementById("sourceBadge");
+    const meaningPanel = document.getElementById("meaningPanel");
+    const meaningTitle = document.getElementById("meaningTitle");
+    const meaningWaitingNote = document.getElementById("meaningWaitingNote");
+    const meaningBody = document.getElementById("meaningBody");
+    const meaningMl = document.getElementById("meaningMl");
+    const meaningEn = document.getElementById("meaningEn");
+
+    let currentChapter = 1;
+    let verses = [];
+    let currentIdx = 0;
+    let themeIdx = 0;
+    let autoTimer = null;
+    let meaningTimer = null;
+
+    function initChapters() {
+      chapterSelect.innerHTML = CHAPTER_COUNTS.map((count, i) =>
+        `<option value="${i + 1}">Chapter ${i + 1} (${count})</option>`
+      ).join("");
+    }
+
+    async function fetchChapterFromApi(ch) {
+      const chRes = await fetch(`https://vedicscriptures.in/chapter/${ch}`);
+      if (!chRes.ok) throw new Error("Chapter API failed");
+      const chMeta = await chRes.json();
+      const total = chMeta.verses_count || CHAPTER_COUNTS[ch - 1] || 10;
+
+      const requests = [];
+      for (let v = 1; v <= total; v++) {
+        requests.push(
+          fetch(`https://vedicscriptures.in/slok/${ch}/${v}`)
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null)
+        );
+      }
+
+      const results = await Promise.all(requests);
+      const list = results
+        .map((d, idx) => {
+          if (!d) return null;
+          return {
+            verse: idx + 1,
+            text: d.slok || d.transliteration || "",
+            en: d.siva?.et || d.purohit?.et || d.chinmay?.hc || d.rams?.et || "English meaning unavailable."
+          };
+        })
+        .filter(Boolean);
+
+      if (!list.length) throw new Error("Empty verses");
+      sourceBadge.textContent = "Live API";
+      return {
+        title: `Chapter ${ch} — ${chMeta.name || chMeta.translation || ""}`,
+        verses: list
+      };
+    }
+
+    async function fetchMalayalamTranslation(key, englishText) {
+      if (ML_OVERRIDES[key]) return ML_OVERRIDES[key];
+
+      const cached = localStorage.getItem(ML_CACHE_PREFIX + key);
+      if (cached) return cached;
+
+      if (!autoMlToggle.checked || !englishText) {
+        return "Malayalam translation not loaded.";
+      }
+
+      try {
+        const trimmed = englishText.slice(0, 480);
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|ml`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("ML API failed");
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated && !translated.toUpperCase().includes("MYMEMORY WARNING")) {
+          localStorage.setItem(ML_CACHE_PREFIX + key, translated);
+          return translated;
+        }
+      } catch {}
+
+      return "Malayalam API unavailable right now.";
+    }
+
+    async function loadChapter(ch) {
+      stopAuto();
+      currentChapter = Number(ch);
+      container.innerHTML = `<div style="text-align:center;color:var(--gold);padding:2rem;">Loading from API...</div>`;
+
+      try {
+        const data = await fetchChapterFromApi(currentChapter);
+        verses = data.verses;
+        chapterTitle.textContent = data.title;
+        container.innerHTML = "";
+
+        verses.forEach((v, i) => {
+          const card = document.createElement("div");
+          card.className = "verse";
+          card.id = `verse-${i}`;
+          card.innerHTML = `
+            <div class="verse-num">Chapter ${currentChapter} • Verse ${v.verse}</div>
+            <div class="verse-sa">${v.text}</div>
+          `;
+          card.addEventListener("click", () => selectVerse(i, true));
+          container.appendChild(card);
+        });
+
+        selectVerse(0, false);
+      } catch {
+        sourceBadge.textContent = "API Error";
+        chapterTitle.textContent = `Chapter ${currentChapter}`;
+        container.innerHTML = `<div style="text-align:center;color:#fca5a5;padding:2rem;">API load failed. Check internet / CORS and try again.</div>`;
+      }
+    }
+
+    async function renderMeaning(idx, useDelay = true) {
+      clearTimeout(meaningTimer);
+      const v = verses[idx];
+      if (!v) return;
+      const key = `${currentChapter}:${v.verse}`;
+      const lang = langSelect.value;
+      const delayMs = Number(delaySelect.value) || 0;
+
+      meaningTitle.textContent = `Chapter ${currentChapter} • Verse ${v.verse}`;
+      meaningMl.style.display = (lang === "ml" || lang === "both") ? "block" : "none";
+      meaningEn.style.display = (lang === "en" || lang === "both") ? "block" : "none";
+      meaningEn.textContent = v.en || "English meaning not available.";
+      meaningMl.textContent = "Loading Malayalam...";
+
+      if (meaningPanel.classList.contains("show") && useDelay && delayMs > 0) {
+        meaningBody.classList.add("waiting");
+        meaningWaitingNote.style.display = "block";
+        meaningTimer = setTimeout(() => {
+          meaningWaitingNote.style.display = "none";
+          meaningBody.classList.remove("waiting");
+        }, delayMs);
+      } else {
+        meaningWaitingNote.style.display = "none";
+        meaningBody.classList.remove("waiting");
+      }
+
+      const mlText = await fetchMalayalamTranslation(key, v.en);
+      if (verses[currentIdx]?.verse === v.verse) {
+        meaningMl.textContent = mlText;
+      }
+    }
+
+    function selectVerse(idx, useDelay = true) {
+      currentIdx = Math.max(0, Math.min(idx, verses.length - 1));
+      document.querySelectorAll(".verse").forEach(el => el.classList.remove("active"));
+      const activeEl = document.getElementById(`verse-${currentIdx}`);
+      if (activeEl) {
+        activeEl.classList.add("active");
+        if (!document.body.classList.contains("meaning-only")) {
+          activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+      const v = verses[currentIdx];
+      statusPill.textContent = `Ch ${currentChapter} • Verse ${v?.verse || 1}`;
+      renderMeaning(currentIdx, useDelay);
+    }
+
+    function stopAuto() {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      playBtn.textContent = "Auto-Step";
+      playBtn.classList.remove("active-toggle");
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (autoTimer) {
+        stopAuto();
+        return;
+      }
+      const ms = Math.max(3, Number(stepSecEl.value) || 8) * 1000;
+      playBtn.textContent = "Stop";
+      playBtn.classList.add("active-toggle");
+      autoTimer = setInterval(() => {
+        if (currentIdx + 1 < verses.length) {
+          selectVerse(currentIdx + 1, true);
+        } else if (loopChapterEl.checked) {
+          selectVerse(0, true);
+        } else {
+          stopAuto();
+        }
+      }, ms);
+    });
+
+    prevBtn.addEventListener("click", () => selectVerse(currentIdx - 1, true));
+    nextBtn.addEventListener("click", () => selectVerse(currentIdx + 1, true));
+
+    meaningBtn.addEventListener("click", () => {
+      const open = meaningPanel.classList.toggle("show");
+      document.body.classList.toggle("meaning-only", open);
+      meaningBtn.classList.toggle("active-toggle", open);
+      selectVerse(currentIdx, open);
+    });
+
+    langSelect.addEventListener("change", () => renderMeaning(currentIdx, false));
+    delaySelect.addEventListener("change", () => renderMeaning(currentIdx, true));
+    autoMlToggle.addEventListener("change", () => renderMeaning(currentIdx, false));
+
+    themeBtn.addEventListener("click", () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      const t = THEMES[themeIdx];
+      document.body.dataset.theme = t;
+      themeBtn.textContent = `Theme: ${THEME_LABELS[t]}`;
+    });
+
+    dimBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dim-mode");
+      dimBtn.classList.toggle("active-toggle");
+    });
+
+    hideBtn.addEventListener("click", () => document.body.classList.add("hide-mode"));
+    settingsFab.addEventListener("click", () => document.body.classList.remove("hide-mode"));
+
+    chapterSelect.addEventListener("change", () => loadChapter(chapterSelect.value));
+
+    initChapters();
+    loadChapter(1);
+  </script>
+</body>
+</html>
