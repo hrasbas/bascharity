@@ -254,6 +254,7 @@
     body.hide-mode .stage { border-radius: 0; border: none; flex: 1; }
     body.hide-mode .settings-fab { display: inline-flex; align-items: center; gap: 6px; }
   </style>
+  <script src="gita.js"></script>
 </head>
 <body data-theme="emerald">
   <header class="topbar">
@@ -384,6 +385,19 @@
     }
 
     async function fetchChapterFromApi(ch) {
+      const cachedVerses = window.readGitaChapterFromJsCache?.(ch);
+      if (cachedVerses) {
+        sourceBadge.textContent = "gita.js Cache";
+        return { title: `Chapter ${ch}`, verses: cachedVerses };
+      }
+
+      const mirrors = Array.isArray(window.GITA_JS_MIRRORS) && window.GITA_JS_MIRRORS.length
+        ? window.GITA_JS_MIRRORS
+        : [
+            "https://cdn.jsdelivr.net/gh/gita/gita@master/data/verses.json",
+            "https://raw.githubusercontent.com/gita/gita@master/data/verses.json"
+          ];
+
       const endpoints = [
         async () => {
           const chRes = await fetchWithTimeout(`https://vedicscriptures.in/chapter/${ch}`);
@@ -414,13 +428,20 @@
         },
         async () => {
           if (!githubGitaCache) {
-            const res = await fetchWithTimeout("https://raw.githubusercontent.com/gita/gita/master/data/verses.json", 10000);
-            if (!res.ok) throw new Error("github gita json failed");
-            githubGitaCache = await res.json();
+            for (const url of mirrors) {
+              try {
+                const res = await fetchWithTimeout(url, 10000);
+                if (res.ok) {
+                  githubGitaCache = await res.json();
+                  break;
+                }
+              } catch {}
+            }
           }
+          if (!Array.isArray(githubGitaCache)) throw new Error("mirror json failed");
           const filtered = githubGitaCache.filter(item => Number(item.chapter_number) === Number(ch));
           if (!filtered.length) throw new Error("no chapter verses");
-          sourceBadge.textContent = "GitHub JSON";
+          sourceBadge.textContent = "JS Mirror";
           return {
             title: `Chapter ${ch}`,
             verses: filtered.map(v => ({
@@ -434,7 +455,11 @@
 
       for (const fn of endpoints) {
         try {
-          return await fn();
+          const result = await fn();
+          if (result?.verses?.length) {
+            window.saveGitaChapterToJsCache?.(ch, result.verses);
+          }
+          return result;
         } catch {}
       }
 
@@ -520,93 +545,4 @@
         meaningWaitingNote.style.display = "block";
         meaningTimer = setTimeout(() => {
           meaningWaitingNote.style.display = "none";
-          meaningBody.classList.remove("waiting");
-        }, delayMs);
-      } else {
-        meaningWaitingNote.style.display = "none";
-        meaningBody.classList.remove("waiting");
-      }
-
-      const mlText = await fetchMalayalamTranslation(key, v.en);
-      if (verses[currentIdx]?.verse === v.verse) {
-        meaningMl.textContent = mlText;
-      }
-    }
-
-    function selectVerse(idx, useDelay = true) {
-      currentIdx = Math.max(0, Math.min(idx, verses.length - 1));
-      document.querySelectorAll(".verse").forEach(el => el.classList.remove("active"));
-      const activeEl = document.getElementById(`verse-${currentIdx}`);
-      if (activeEl) {
-        activeEl.classList.add("active");
-        if (!document.body.classList.contains("meaning-only")) {
-          activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      }
-      const v = verses[currentIdx];
-      statusPill.textContent = `Ch ${currentChapter} • Verse ${v?.verse || 1}`;
-      renderMeaning(currentIdx, useDelay);
-    }
-
-    function stopAuto() {
-      clearInterval(autoTimer);
-      autoTimer = null;
-      playBtn.textContent = "Auto-Step";
-      playBtn.classList.remove("active-toggle");
-    }
-
-    playBtn.addEventListener("click", () => {
-      if (autoTimer) {
-        stopAuto();
-        return;
-      }
-      const ms = Math.max(3, Number(stepSecEl.value) || 8) * 1000;
-      playBtn.textContent = "Stop";
-      playBtn.classList.add("active-toggle");
-      autoTimer = setInterval(() => {
-        if (currentIdx + 1 < verses.length) {
-          selectVerse(currentIdx + 1, true);
-        } else if (loopChapterEl.checked) {
-          selectVerse(0, true);
-        } else {
-          stopAuto();
-        }
-      }, ms);
-    });
-
-    prevBtn.addEventListener("click", () => selectVerse(currentIdx - 1, true));
-    nextBtn.addEventListener("click", () => selectVerse(currentIdx + 1, true));
-
-    meaningBtn.addEventListener("click", () => {
-      const open = meaningPanel.classList.toggle("show");
-      document.body.classList.toggle("meaning-only", open);
-      meaningBtn.classList.toggle("active-toggle", open);
-      selectVerse(currentIdx, open);
-    });
-
-    langSelect.addEventListener("change", () => renderMeaning(currentIdx, false));
-    delaySelect.addEventListener("change", () => renderMeaning(currentIdx, true));
-    autoMlToggle.addEventListener("change", () => renderMeaning(currentIdx, false));
-
-    themeBtn.addEventListener("click", () => {
-      themeIdx = (themeIdx + 1) % THEMES.length;
-      const t = THEMES[themeIdx];
-      document.body.dataset.theme = t;
-      themeBtn.textContent = `Theme: ${THEME_LABELS[t]}`;
-    });
-
-    dimBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dim-mode");
-      dimBtn.classList.toggle("active-toggle");
-    });
-
-    hideBtn.addEventListener("click", () => document.body.classList.add("hide-mode"));
-    settingsFab.addEventListener("click", () => document.body.classList.remove("hide-mode"));
-
-    chapterSelect.addEventListener("change", () => loadChapter(chapterSelect.value));
-
-    initChapters();
-    loadChapter(1);
-  </script>
-</body>
-</html>
+          meaningBody.classList.remove("waiting
