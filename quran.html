@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -86,7 +86,7 @@
     .ad-slot strong { color: var(--gold); font-size: 0.76rem; }
 
     @media (max-width: 980px) {
-      :root { --controls-h: 156px; }
+      :root { --controls-h: 164px; }
       .layout { grid-template-columns: 1fr; padding: 6px 8px calc(var(--controls-h) + 12px); }
       .ad-slot { display: none; }
     }
@@ -102,7 +102,7 @@
     .stage {
       position: relative;
       flex: 1;
-      min-height: 160px;
+      min-height: 130px;
       overflow: hidden;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -133,15 +133,15 @@
 
     .surah-title {
       text-align: center;
-      font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+      font-size: clamp(1.4rem, 2.6vw, 2.4rem);
       color: var(--gold);
-      margin-bottom: 1rem;
+      margin-bottom: 0.8rem;
     }
 
     .ayah {
       display: inline;
-      font-size: clamp(1.55rem, 2.9vw, 2.9rem);
-      line-height: 2.4;
+      font-size: clamp(1.45rem, 2.7vw, 2.75rem);
+      line-height: 2.3;
       color: var(--text);
       transition: color 0.25s ease;
       cursor: pointer;
@@ -164,13 +164,18 @@
       display: none !important;
     }
     body.meaning-only .scroll-track {
-      padding: 18px 6% 18px;
+      padding: 12px 6% 12px;
       transform: none !important;
       text-align: center;
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-height: 100%;
+    }
+    body.meaning-only .stage {
+      flex: 0 0 auto;
+      max-height: 36vh;
+      min-height: 118px;
     }
     body.meaning-only .stage::before,
     body.meaning-only .stage::after {
@@ -195,30 +200,47 @@
     /* Meaning panel sits strictly inside center-column above the bottom controls */
     .meaning-panel {
       display: none;
-      flex-shrink: 0;
-      max-height: 42%;
+      flex: 1;
+      min-height: 120px;
+      max-height: 52vh;
       overflow-y: auto;
       padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(16, 26, 22, 0.96);
+      background: rgba(16, 26, 22, 0.98);
       border: 1px solid rgba(212, 175, 55, 0.35);
       direction: ltr;
       text-align: left;
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      line-height: 1.6;
     }
     .meaning-panel.show { display: block; }
     .meaning-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       color: var(--gold);
       font-size: 0.78rem;
       font-weight: 700;
     }
-    .meaning-ml { color: var(--text); margin-bottom: 6px; }
-    .meaning-en { color: rgba(247, 244, 234, 0.78); font-size: 0.85rem; }
+    .meaning-body {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .meaning-body.waiting {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+    .meaning-ml { color: var(--text); margin-bottom: 8px; }
+    .meaning-en { color: rgba(247, 244, 234, 0.82); font-size: 0.86rem; }
+    .meaning-waiting-note {
+      color: rgba(212, 175, 55, 0.85);
+      font-size: 0.82rem;
+      font-style: italic;
+      margin-top: 4px;
+    }
 
     .controls {
       position: fixed;
@@ -237,402 +259,4 @@
       direction: ltr;
       width: min(97vw, 980px);
     }
-    .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; }
-
-    select, input[type="number"], button {
-      background: #1a241f;
-      color: var(--text);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      border-radius: 7px;
-      padding: 4px 6px;
-      font-size: 11px;
-    }
-    input[type="number"] { width: 54px; }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--gold); color: #111; border: none; padding: 5px 11px; border-radius: 999px; }
-    button.active-toggle { background: var(--active-green); color: #09120f; border: none; }
-    button.danger { background: #3b1717; color: #fecaca; border-color: rgba(248, 113, 113, 0.5); }
-    label { display: inline-flex; align-items: center; gap: 3px; color: rgba(247,244,234,0.8); }
-
-    body.focus-mode .topbar,
-    body.focus-mode .ad-slot,
-    body.focus-mode .controls { display: none !important; }
-    body.focus-mode .layout { grid-template-columns: 1fr; padding: 0; }
-    body.focus-mode .stage { border-radius: 0; border: none; }
-  </style>
-</head>
-<body data-theme="emerald">
-  <header class="topbar">
-    <div class="brand">BAS CHARITY QURAN <span>| Hifz & Audio</span></div>
-    <div class="meta-pill" id="statusPill">Loop: Off • Page 1</div>
-  </header>
-
-  <main class="layout">
-    <aside class="ad-slot">
-      <strong>Banner Slot</strong>
-      <span>Halal / AdSense</span>
-    </aside>
-
-    <div class="center-column">
-      <section class="stage" id="stage">
-        <div class="scroll-track" id="track">
-          <div class="surah-title" id="surahTitle">سُورَةُ الْفَاتِحَة</div>
-          <div id="versesContainer"></div>
-        </div>
-      </section>
-
-      <section class="meaning-panel" id="meaningPanel">
-        <div class="meaning-header">
-          <span id="meaningTitle">Ayah 1 Meaning</span>
-          <span id="loopBadge">Loop: Off</span>
-        </div>
-        <div class="meaning-ml" id="meaningMl"></div>
-        <div class="meaning-en" id="meaningEn"></div>
-      </section>
-    </div>
-
-    <aside class="ad-slot">
-      <strong>Banner Slot</strong>
-      <span>Charity / Info</span>
-    </aside>
-  </main>
-
-  <div class="controls" id="controlsBar">
-    <div class="row">
-      <select id="surahSelect"></select>
-      <select id="reciterSelect"></select>
-      <button id="playBtn" class="primary">Play</button>
-      <button id="restartBtn">Restart</button>
-      <button id="themeBtn">Theme: Emerald</button>
-      <button id="dimBtn">Dim Mode</button>
-      <select id="langSelect" title="Meaning Language">
-        <option value="both">ML + EN</option>
-        <option value="ml">Malayalam</option>
-        <option value="en">English</option>
-      </select>
-      <button id="meaningBtn">Meaning</button>
-      <button id="focusBtn">Focus</button>
-    </div>
-
-    <div class="row">
-      <label>Loop:
-        <select id="loopMode">
-          <option value="none">Off</option>
-          <option value="surah">Full Surah</option>
-          <option value="page">Page Range</option>
-          <option value="ayah">Ayah Range</option>
-        </select>
-      </label>
-      <label>From <input type="number" id="rangeStart" min="1" value="1"></label>
-      <label>To <input type="number" id="rangeEnd" min="1" value="7"></label>
-      <label>Repeat <input type="number" id="ayahRepeat" min="1" max="20" value="1"></label>
-      <button id="applyLoopBtn">Apply Loop</button>
-      <button id="clearLoopBtn" class="danger">Clear Loop</button>
-    </div>
-  </div>
-
-  <audio id="audioPlayer"></audio>
-
-  <script>
-    const THEMES = ["emerald", "dark", "gold", "blue"];
-    const THEME_LABELS = { emerald: "Emerald", dark: "Dark", gold: "Gold", blue: "Blue" };
-
-    const stage = document.getElementById("stage");
-    const track = document.getElementById("track");
-    const surahTitle = document.getElementById("surahTitle");
-    const container = document.getElementById("versesContainer");
-    const surahSelect = document.getElementById("surahSelect");
-    const reciterSelect = document.getElementById("reciterSelect");
-    const langSelect = document.getElementById("langSelect");
-    const playBtn = document.getElementById("playBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    const themeBtn = document.getElementById("themeBtn");
-    const dimBtn = document.getElementById("dimBtn");
-    const meaningBtn = document.getElementById("meaningBtn");
-    const focusBtn = document.getElementById("focusBtn");
-    const loopModeEl = document.getElementById("loopMode");
-    const rangeStartEl = document.getElementById("rangeStart");
-    const rangeEndEl = document.getElementById("rangeEnd");
-    const ayahRepeatEl = document.getElementById("ayahRepeat");
-    const applyLoopBtn = document.getElementById("applyLoopBtn");
-    const clearLoopBtn = document.getElementById("clearLoopBtn");
-    const statusPill = document.getElementById("statusPill");
-    const loopBadge = document.getElementById("loopBadge");
-    const meaningPanel = document.getElementById("meaningPanel");
-    const meaningTitle = document.getElementById("meaningTitle");
-    const meaningMl = document.getElementById("meaningMl");
-    const meaningEn = document.getElementById("meaningEn");
-    const audio = document.getElementById("audioPlayer");
-
-    let ayahs = [];
-    let mlTrans = [];
-    let enTrans = [];
-    let currentIndex = 0;
-    let repeatCountLeft = 0;
-    let loopIndices = [];
-    let loopIteration = 0;
-    let themeIdx = 0;
-
-    async function loadSurahs() {
-      const res = await fetch("https://api.alquran.cloud/v1/surah");
-      const json = await res.json();
-      surahSelect.innerHTML = json.data.map(s =>
-        `<option value="${s.number}">${s.number}. ${s.englishName}</option>`
-      ).join("");
-    }
-
-    async function loadReciters() {
-      try {
-        const res = await fetch("https://api.alquran.cloud/v1/edition?format=audio&language=ar&type=versebyverse");
-        const json = await res.json();
-        reciterSelect.innerHTML = json.data.map(ed =>
-          `<option value="${ed.identifier}" ${ed.identifier === "ar.alafasy" ? "selected" : ""}>${ed.englishName || ed.name}</option>`
-        ).join("");
-      } catch {
-        reciterSelect.innerHTML = `<option value="ar.alafasy">Mishary Rashid Alafasy</option>`;
-      }
-    }
-
-    async function loadSurah(num, reciter) {
-      audio.pause();
-      playBtn.textContent = "Play";
-      container.innerHTML = `<div style="text-align:center;color:var(--gold);padding:2rem;">Loading...</div>`;
-
-      const [audioRes, mlRes, enRes] = await Promise.all([
-        fetch(`https://api.alquran.cloud/v1/surah/${num}/${reciter}`),
-        fetch(`https://api.alquran.cloud/v1/surah/${num}/ml.abdulhameed`).catch(() => null),
-        fetch(`https://api.alquran.cloud/v1/surah/${num}/en.sahih`).catch(() => null)
-      ]);
-
-      const audioJson = await audioRes.json();
-      ayahs = audioJson.data.ayahs;
-
-      mlTrans = mlRes && mlRes.ok ? (await mlRes.json()).data.ayahs.map(a => a.text) : [];
-      enTrans = enRes && enRes.ok ? (await enRes.json()).data.ayahs.map(a => a.text) : [];
-
-      surahTitle.textContent = audioJson.data.name;
-      container.innerHTML = "";
-
-      const pages = [...new Set(ayahs.map(a => a.page))];
-      rangeStartEl.min = pages[0];
-      rangeStartEl.max = pages[pages.length - 1];
-      rangeEndEl.min = pages[0];
-      rangeEndEl.max = pages[pages.length - 1];
-      rangeStartEl.value = pages[0];
-      rangeEndEl.value = pages[0];
-
-      ayahs.forEach((a, i) => {
-        const span = document.createElement("span");
-        span.className = "ayah";
-        span.id = `ayah-${i}`;
-        span.textContent = a.text + " ";
-
-        const badge = document.createElement("span");
-        badge.className = "ayah-num";
-        badge.textContent = a.numberInSurah.toLocaleString("ar-EG");
-        span.appendChild(badge);
-
-        span.addEventListener("click", () => {
-          repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
-          playAyah(i);
-        });
-        container.appendChild(span);
-      });
-
-      clearLoopState(false);
-      highlight(0);
-    }
-
-    function updateLoopLabels() {
-      const mode = loopModeEl.value;
-      const text = mode === "none"
-        ? "Loop: Off"
-        : `Loop: ${mode.toUpperCase()} (#${loopIteration + 1})`;
-      loopBadge.textContent = text;
-      const a = ayahs[currentIndex];
-      statusPill.textContent = `${text} • Page ${a?.page || 1}`;
-    }
-
-    function clearLoopState(resetSelect = true) {
-      if (resetSelect) loopModeEl.value = "none";
-      loopIndices = [];
-      loopIteration = 0;
-      repeatCountLeft = 0;
-      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("in-loop"));
-      updateLoopLabels();
-    }
-
-    function computeLoopRange() {
-      const mode = loopModeEl.value;
-      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("in-loop"));
-      loopIteration = 0;
-
-      if (mode === "none") {
-        loopIndices = [];
-        updateLoopLabels();
-        return;
-      }
-
-      const startVal = Number(rangeStartEl.value) || 1;
-      const endVal = Number(rangeEndEl.value) || startVal;
-
-      if (mode === "page") {
-        const minP = Math.min(startVal, endVal);
-        const maxP = Math.max(startVal, endVal);
-        loopIndices = ayahs.map((a, i) => (a.page >= minP && a.page <= maxP ? i : -1)).filter(i => i >= 0);
-      } else if (mode === "ayah") {
-        const minA = Math.min(startVal, endVal);
-        const maxA = Math.max(startVal, endVal);
-        loopIndices = ayahs.map((a, i) => (a.numberInSurah >= minA && a.numberInSurah <= maxA ? i : -1)).filter(i => i >= 0);
-      } else {
-        loopIndices = ayahs.map((_, i) => i);
-      }
-
-      if (!loopIndices.length) loopIndices = ayahs.map((_, i) => i);
-
-      if (mode === "page" || mode === "ayah") {
-        loopIndices.forEach(i => document.getElementById(`ayah-${i}`)?.classList.add("in-loop"));
-      }
-      updateLoopLabels();
-    }
-
-    function renderMeaning(index) {
-      const a = ayahs[index];
-      const lang = langSelect.value;
-      meaningTitle.textContent = `Ayah ${a?.numberInSurah || index + 1} • Juz ${a?.juz || 1}`;
-      meaningMl.style.display = (lang === "ml" || lang === "both") ? "block" : "none";
-      meaningEn.style.display = (lang === "en" || lang === "both") ? "block" : "none";
-      meaningMl.textContent = mlTrans[index] || "Malayalam meaning not available.";
-      meaningEn.textContent = enTrans[index] || "English meaning not available.";
-    }
-
-    function highlight(index) {
-      currentIndex = index;
-      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("active"));
-      const el = document.getElementById(`ayah-${index}`);
-      if (el) {
-        el.classList.add("active");
-        if (!document.body.classList.contains("meaning-only")) {
-          const targetY = el.offsetTop - stage.clientHeight * 0.35;
-          track.style.transform = `translateY(${-Math.max(0, targetY)}px)`;
-        }
-      }
-      renderMeaning(index);
-      updateLoopLabels();
-    }
-
-    function playAyah(index) {
-      if (!ayahs[index]) return;
-      highlight(index);
-      audio.src = ayahs[index].audio;
-      audio.play().catch(() => {});
-      playBtn.textContent = "Pause";
-    }
-
-    audio.addEventListener("ended", () => {
-      const repeatPerAyah = Math.max(1, Number(ayahRepeatEl.value) || 1);
-      if (repeatCountLeft > 0) {
-        repeatCountLeft--;
-        playAyah(currentIndex);
-        return;
-      }
-
-      const mode = loopModeEl.value;
-      if (mode === "page" || mode === "ayah") {
-        const pos = loopIndices.indexOf(currentIndex);
-        const nextPos = pos + 1;
-        repeatCountLeft = repeatPerAyah - 1;
-        if (nextPos < loopIndices.length) {
-          playAyah(loopIndices[nextPos]);
-        } else {
-          loopIteration++;
-          playAyah(loopIndices[0]);
-        }
-      } else if (currentIndex + 1 < ayahs.length) {
-        repeatCountLeft = repeatPerAyah - 1;
-        playAyah(currentIndex + 1);
-      } else if (mode === "surah") {
-        repeatCountLeft = repeatPerAyah - 1;
-        loopIteration++;
-        playAyah(0);
-      } else {
-        playBtn.textContent = "Play";
-      }
-    });
-
-    playBtn.addEventListener("click", () => {
-      if (audio.paused) {
-        if (!audio.src) {
-          const startIdx = (loopModeEl.value !== "none" && loopIndices.length) ? loopIndices[0] : 0;
-          repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
-          playAyah(startIdx);
-        } else {
-          audio.play().catch(() => {});
-          playBtn.textContent = "Pause";
-        }
-      } else {
-        audio.pause();
-        playBtn.textContent = "Play";
-      }
-    });
-
-    restartBtn.addEventListener("click", () => {
-      const startIdx = (loopModeEl.value !== "none" && loopIndices.length) ? loopIndices[0] : 0;
-      repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
-      playAyah(startIdx);
-    });
-
-    loopModeEl.addEventListener("change", () => {
-      computeLoopRange();
-      if (loopModeEl.value === "none") {
-        updateLoopLabels();
-      }
-    });
-
-    applyLoopBtn.addEventListener("click", () => {
-      computeLoopRange();
-      if (loopModeEl.value !== "none" && loopIndices.length) {
-        repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
-        playAyah(loopIndices[0]);
-      }
-    });
-
-    clearLoopBtn.addEventListener("click", () => {
-      clearLoopState(true);
-    });
-
-    meaningBtn.addEventListener("click", () => {
-      const isOpen = meaningPanel.classList.toggle("show");
-      document.body.classList.toggle("meaning-only", isOpen);
-      meaningBtn.classList.toggle("active-toggle", isOpen);
-      renderMeaning(currentIndex);
-      highlight(currentIndex);
-    });
-
-    langSelect.addEventListener("change", () => renderMeaning(currentIndex));
-
-    themeBtn.addEventListener("click", () => {
-      themeIdx = (themeIdx + 1) % THEMES.length;
-      const t = THEMES[themeIdx];
-      document.body.dataset.theme = t;
-      themeBtn.textContent = `Theme: ${THEME_LABELS[t]}`;
-    });
-
-    dimBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dim-mode");
-      dimBtn.classList.toggle("active-toggle");
-    });
-
-    focusBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      document.body.classList.add("focus-mode");
-    });
-    stage.addEventListener("click", () => document.body.classList.remove("focus-mode"));
-
-    surahSelect.addEventListener("change", () => loadSurah(surahSelect.value, reciterSelect.value));
-    reciterSelect.addEventListener("change", () => loadSurah(surahSelect.value, reciterSelect.value));
-
-    Promise.all([loadSurahs(), loadReciters()]).then(() => loadSurah(1, reciterSelect.value));
-  </script>
-</body>
-</html>
+    .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center;
