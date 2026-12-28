@@ -31,9 +31,24 @@
       border-radius: 6px;
       font-size: 14px;
     }
-    input[type="search"] {
+    .search-box {
+      position: relative;
       flex: 1 1 220px;
       min-width: 180px;
+      display: flex;
+      align-items: center;
+    }
+    .search-box input[type="search"] {
+      width: 100%;
+      padding-right: 36px;
+    }
+    .search-icon {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: #999;
+      display: inline-flex;
+      align-items: center;
     }
     .verse {
       background: #121212;
@@ -85,7 +100,15 @@
         <option value="17">അധ്യായം 17</option>
         <option value="18">അധ്യായം 18</option>
       </select>
-      <input id="searchInput" type="search" placeholder="ശ്ലോകം, നമ്പർ (2.47), ഭാഷ, വാക്കർത്ഥം തിരയുക..." autocomplete="off" />
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="ഇവിടെ തിരയൂ (2.47, വാക്കുകൾ)..." autocomplete="off" />
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+      </div>
       <button type="button" onclick="setLang('all')">എല്ലാം</button>
       <button type="button" onclick="setLang('ml')">മലയാളം</button>
       <button type="button" onclick="setLang('en')">ഇംഗ്ലീഷ്</button>
