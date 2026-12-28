@@ -62,6 +62,23 @@
       <select id="chapterFilter">
         <option value="all">എല്ലാ അധ്യായവും</option>
         <option value="1">അധ്യായം 1</option>
+        <option value="2">അധ്യായം 2</option>
+        <option value="3">അധ്യായം 3</option>
+        <option value="4">അധ്യായം 4</option>
+        <option value="5">അധ്യായം 5</option>
+        <option value="6">അധ്യായം 6</option>
+        <option value="7">അധ്യായം 7</option>
+        <option value="8">അധ്യായം 8</option>
+        <option value="9">അധ്യായം 9</option>
+        <option value="10">അധ്യായം 10</option>
+        <option value="11">അധ്യായം 11</option>
+        <option value="12">അധ്യായം 12</option>
+        <option value="13">അധ്യായം 13</option>
+        <option value="14">അധ്യായം 14</option>
+        <option value="15">അധ്യായം 15</option>
+        <option value="16">അധ്യായം 16</option>
+        <option value="17">അധ്യായം 17</option>
+        <option value="18">അധ്യായം 18</option>
       </select>
       <button type="button" onclick="setLang('all')">എല്ലാം</button>
       <button type="button" onclick="setLang('ml')">മലയാളം</button>
@@ -72,9 +89,42 @@
     <div id="gita-list"></div>
   </div>
 
-  <!-- പുതിയ .js ഫയലുകൾ വരുമ്പോൾ താഴെ ഓരോന്നായി ചേർത്താൽ മതി -->
-  <script src="gita1.js"></script>
-  <!-- <script src="gita2.js"></script> -->
+  <!-- 35 ഫയലുകൾക്കുള്ളിൽ (gita1.js - gita35.js) മുഴുവൻ ശ്ലോകങ്ങളും ഉൾക്കൊള്ളിക്കാൻ പാകപ്പെടുത്തിയത് -->
+  <script src="gita1.js" data-slot="1" onerror="this.dataset.missing='1'"></script>
+  <script src="gita2.js" data-slot="2" onerror="this.dataset.missing='1'"></script>
+  <script src="gita3.js" data-slot="3" onerror="this.dataset.missing='1'"></script>
+  <script src="gita4.js" data-slot="4" onerror="this.dataset.missing='1'"></script>
+  <script src="gita5.js" data-slot="5" onerror="this.dataset.missing='1'"></script>
+  <script src="gita6.js" data-slot="6" onerror="this.dataset.missing='1'"></script>
+  <script src="gita7.js" data-slot="7" onerror="this.dataset.missing='1'"></script>
+  <script src="gita8.js" data-slot="8" onerror="this.dataset.missing='1'"></script>
+  <script src="gita9.js" data-slot="9" onerror="this.dataset.missing='1'"></script>
+  <script src="gita10.js" data-slot="10" onerror="this.dataset.missing='1'"></script>
+  <script src="gita11.js" data-slot="11" onerror="this.dataset.missing='1'"></script>
+  <script src="gita12.js" data-slot="12" onerror="this.dataset.missing='1'"></script>
+  <script src="gita13.js" data-slot="13" onerror="this.dataset.missing='1'"></script>
+  <script src="gita14.js" data-slot="14" onerror="this.dataset.missing='1'"></script>
+  <script src="gita15.js" data-slot="15" onerror="this.dataset.missing='1'"></script>
+  <script src="gita16.js" data-slot="16" onerror="this.dataset.missing='1'"></script>
+  <script src="gita17.js" data-slot="17" onerror="this.dataset.missing='1'"></script>
+  <script src="gita18.js" data-slot="18" onerror="this.dataset.missing='1'"></script>
+  <script src="gita19.js" data-slot="19" onerror="this.dataset.missing='1'"></script>
+  <script src="gita20.js" data-slot="20" onerror="this.dataset.missing='1'"></script>
+  <script src="gita21.js" data-slot="21" onerror="this.dataset.missing='1'"></script>
+  <script src="gita22.js" data-slot="22" onerror="this.dataset.missing='1'"></script>
+  <script src="gita23.js" data-slot="23" onerror="this.dataset.missing='1'"></script>
+  <script src="gita24.js" data-slot="24" onerror="this.dataset.missing='1'"></script>
+  <script src="gita25.js" data-slot="25" onerror="this.dataset.missing='1'"></script>
+  <script src="gita26.js" data-slot="26" onerror="this.dataset.missing='1'"></script>
+  <script src="gita27.js" data-slot="27" onerror="this.dataset.missing='1'"></script>
+  <script src="gita28.js" data-slot="28" onerror="this.dataset.missing='1'"></script>
+  <script src="gita29.js" data-slot="29" onerror="this.dataset.missing='1'"></script>
+  <script src="gita30.js" data-slot="30" onerror="this.dataset.missing='1'"></script>
+  <script src="gita31.js" data-slot="31" onerror="this.dataset.missing='1'"></script>
+  <script src="gita32.js" data-slot="32" onerror="this.dataset.missing='1'"></script>
+  <script src="gita33.js" data-slot="33" onerror="this.dataset.missing='1'"></script>
+  <script src="gita34.js" data-slot="34" onerror="this.dataset.missing='1'"></script>
+  <script src="gita35.js" data-slot="35" onerror="this.dataset.missing='1'"></script>
 
   <script>
     let currentLang = "all";
@@ -82,7 +132,15 @@
     function getAllVerses() {
       const parts = (window.GITA_DATA && window.GITA_DATA.parts) || {};
       const keys = Object.keys(parts).sort((a, b) => Number(a) - Number(b));
-      return keys.flatMap((k) => (Array.isArray(parts[k]) ? parts[k] : []));
+      const all = keys.flatMap((k) => (Array.isArray(parts[k]) ? parts[k] : []));
+      // ഒരേ അധ്യായം-ശ്ലോകം ഡ്യൂപ്ലിക്കേറ്റ് വരാതിരിക്കാൻ (ചെറിയ അധ്യായങ്ങൾ ഒന്നിച്ചു ചേർക്കുമ്പോൾ)
+      const seen = new Set();
+      return all.filter((v) => {
+        const id = `${v.chapter}:${v.verse}`;
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
     }
 
     function setLang(lang) {
@@ -97,12 +155,18 @@
 
       if (!verses.length) {
         container.innerHTML =
-          '<div class="empty">gita1.js ലോഡ് ആയിട്ടില്ല. ഫയൽ പേരും പാത്തും ശരിയാണോ എന്ന് നോക്കുക.</div>';
+          '<div class="empty">ഗീത ഫയലുകൾ ലോഡ് ആയിട്ടില്ല. gita1.js അതേ ഫോൾഡറിൽ ഉണ്ടോ എന്ന് നോക്കുക.</div>';
         return;
       }
 
       if (chapterVal !== "all") {
         verses = verses.filter((v) => String(v.chapter) === chapterVal);
+      }
+
+      if (!verses.length) {
+        container.innerHTML =
+          '<div class="empty">ഈ അധ്യായത്തിന്റെ ഫയലുകൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</div>';
+        return;
       }
 
       container.innerHTML = verses
