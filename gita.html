@@ -3,95 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BAS Charity Gita | 35 Parts Reader & Loop</title>
+  <title>Bhagavad Gita Reader</title>
   <style>
     :root {
       --bg-1: #0d241c;
       --bg-2: #08110e;
-      --card: #121c18;
       --gold: #d4af37;
       --active-blue: #38bdf8;
       --text: #f3f3f3;
       --arrow-color: rgba(243, 243, 243, 0.85);
       --border: rgba(212, 175, 55, 0.28);
     }
-
-    body[data-theme="midnight"] { --bg-1: #161822; --bg-2: #090b10; --card: #131620; }
-    body[data-theme="royal"] { --bg-1: #24190c; --bg-2: #0d0a06; --card: #19140d; }
-    body[data-theme="emerald"] { --bg-1: #0d241c; --bg-2: #08110e; --card: #121c18; }
-
-    * { box-sizing: border-box; }
+    body[data-theme="midnight"] { --bg-1: #161822; --bg-2: #090b10; }
+    body[data-theme="royal"] { --bg-1: #24190c; --bg-2: #0d0a06; }
+    body[data-theme="emerald"] { --bg-1: #0d241c; --bg-2: #08110e; }
 
     body {
       margin: 0;
-      padding: 14px 14px 140px;
-      background: #070b09;
+      padding: 16px 16px 140px;
+      background: #0f0f0f;
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       line-height: 1.6;
     }
-
-    body.sleep-mode .wrap,
-    body.sleep-mode .dock-wrap { display: none !important; }
-    body.sleep-mode {
-      padding: 0;
-      background: #000;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .sleep-overlay { display: none; flex-direction: column; align-items: center; gap: 14px; }
-    body.sleep-mode .sleep-overlay { display: flex; }
-    .sleep-title { font-size: 1.15rem; font-weight: 600; }
-    .sleep-restart-btn {
-      background: var(--active-blue);
-      color: #06121a;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 30px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .wrap { max-width: 860px; margin: 0 auto; }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .topbar h2 { margin: 0; font-size: 1.15rem; color: var(--gold); }
-    .status-pill {
-      font-size: 12px;
-      color: var(--active-blue);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .search-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     button, select, input {
-      background: #1a241f;
+      background: #1a1a1a;
       color: #fff;
-      border: 1px solid rgba(243, 243, 243, 0.22);
+      border: 1px solid #333;
       padding: 8px 12px;
-      border-radius: 7px;
+      border-radius: 6px;
       font-size: 14px;
       cursor: pointer;
     }
-
     .search-box {
       position: relative;
       flex: 1 1 220px;
@@ -108,7 +53,6 @@
       display: inline-flex;
       align-items: center;
     }
-
     .verse {
       background: radial-gradient(circle at top, var(--bg-1), var(--bg-2));
       border: 1px solid var(--border);
@@ -117,35 +61,46 @@
       margin-bottom: 12px;
       cursor: pointer;
     }
-    .verse.active {
-      border-color: var(--active-blue);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-    }
-    .meta { font-size: 13px; color: #bbb; margin-bottom: 6px; }
+    .verse.active { border-color: var(--active-blue); }
+    .meta { font-size: 13px; color: #aaa; margin-bottom: 6px; }
     .sa { font-size: 17px; margin: 6px 0; color: #ffd166; }
     .en { font-size: 15px; margin: 6px 0; color: #e5e5e5; }
     .ml { font-size: 15px; margin: 6px 0; color: #a8dadc; }
     .meaning { font-size: 14px; margin: 6px 0; color: #ccc; }
-    .empty {
-      background: #141d19;
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    .empty { background: #1a1a1a; padding: 16px; border-radius: 8px; border: 1px solid #333; }
+
+    body.sleep-mode .wrap,
+    body.sleep-mode .dock-wrap { display: none !important; }
+    body.sleep-mode {
+      padding: 0;
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sleep-overlay { display: none; flex-direction: column; align-items: center; gap: 14px; }
+    body.sleep-mode .sleep-overlay { display: flex; }
+    .sleep-restart-btn {
+      background: var(--active-blue);
+      color: #06121a;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 30px;
+      font-weight: 700;
     }
 
-    /* Retractable Settings Dock (Colors & Settings stay inside and hide together) */
     .dock-wrap {
       position: fixed;
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(96vw, 860px);
+      width: min(96vw, 820px);
       z-index: 40;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-
     .controls-panel {
       display: none;
       flex-direction: column;
@@ -157,28 +112,13 @@
       font-size: 12px;
     }
     .controls-panel.open { display: flex; }
-
-    .row-top {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 6px;
-    }
-    .row-meaning {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 6px;
-      align-items: center;
-    }
+    .row-top { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+    .row-meaning { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
     .combo { display: flex; gap: 4px; align-items: center; }
     .combo select { flex: 1; color: var(--active-blue); border-color: var(--active-blue); }
-
-    .led-active {
-      color: var(--active-blue) !important;
-      border-color: var(--active-blue) !important;
-    }
+    .led-active { color: var(--active-blue) !important; border-color: var(--active-blue) !important; }
     button.primary { background: var(--gold); color: #111; border: none; font-weight: 700; }
 
-    .repeat-box { display: flex; flex-direction: column; gap: 5px; }
     .repeat-row {
       display: flex;
       align-items: center;
@@ -215,44 +155,43 @@
     .auto-label { font-size: 11px; color: var(--gold); font-weight: 700; }
     .auto-btns { display: flex; gap: 6px; }
 
-    .panel-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .theme-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .settings-toggle-btn {
-      margin-left: auto;
-      border-radius: 999px;
-      border-color: rgba(212, 175, 55, 0.6);
-      padding: 6px 14px;
-      font-weight: 700;
-    }
-
-    .collapsed-bar {
-      display: flex;
-      justify-content: flex-end;
-    }
+    .settings-toggle-btn { margin-left: auto; border-radius: 999px; border-color: rgba(212, 175, 55, 0.6); padding: 6px 14px; font-weight: 700; }
+    .collapsed-bar { display: flex; justify-content: flex-end; }
     .collapsed-bar.hidden { display: none; }
   </style>
 </head>
 <body data-theme="emerald">
   <div class="sleep-overlay">
     <div class="sleep-title">Sleeping Mode</div>
-    <button class="sleep-restart-btn" id="sleepRestartBtn">Restart</button>
+    <button type="button" class="sleep-restart-btn" id="sleepRestartBtn">Restart</button>
   </div>
 
   <div class="wrap">
-    <div class="topbar">
-      <h2>ഭഗവദ്ഗീത (35 ഭാഗങ്ങൾ • ലൂപ്പ് റീഡർ)</h2>
-      <div class="status-pill" id="statusPill">Repeat: Off</div>
-    </div>
+    <h2>ഭഗവദ്ഗീത (ഓഫ്‌ലൈൻ റീഡർ)</h2>
 
-    <div class="search-controls">
+    <div class="controls">
       <select id="chapterFilter">
-        <option value="all">എല്ലാ അധ്യായവും (1-35)</option>
+        <option value="all">എല്ലാ അധ്യായവും</option>
+        <option value="1">അധ്യായം 1</option>
+        <option value="2">അധ്യായം 2</option>
+        <option value="3">അധ്യായം 3</option>
+        <option value="4">അധ്യായം 4</option>
+        <option value="5">അധ്യായം 5</option>
+        <option value="6">അധ്യായം 6</option>
+        <option value="7">അധ്യായം 7</option>
+        <option value="8">അധ്യായം 8</option>
+        <option value="9">അധ്യായം 9</option>
+        <option value="10">അധ്യായം 10</option>
+        <option value="11">അധ്യായം 11</option>
+        <option value="12">അധ്യായം 12</option>
+        <option value="13">അധ്യായം 13</option>
+        <option value="14">അധ്യായം 14</option>
+        <option value="15">അധ്യായം 15</option>
+        <option value="16">അധ്യായം 16</option>
+        <option value="17">അധ്യായം 17</option>
+        <option value="18">അധ്യായം 18</option>
       </select>
       <div class="search-box">
         <input id="searchInput" type="search" placeholder="ഇവിടെ തിരയൂ (2.47, വാക്കുകൾ)..." autocomplete="off" />
@@ -263,6 +202,10 @@
           </svg>
         </span>
       </div>
+      <button type="button" onclick="setLang('all')">എല്ലാം</button>
+      <button type="button" onclick="setLang('ml')">മലയാളം</button>
+      <button type="button" onclick="setLang('en')">ഇംഗ്ലീഷ്</button>
+      <button type="button" onclick="setLang('sa')">സംസ്കൃതം</button>
     </div>
 
     <div id="gita-list"></div>
@@ -271,7 +214,7 @@
   <div class="dock-wrap">
     <div class="controls-panel open" id="controlsPanel">
       <div class="row-top">
-        <select id="partSelect" aria-label="Part 1-35"></select>
+        <select id="partSelect"></select>
         <button type="button" id="playBtn" class="primary">Play</button>
         <button type="button" id="restartBtn">Restart</button>
       </div>
@@ -280,75 +223,73 @@
         <button type="button" id="ttsBtn">Meaning Read</button>
         <div class="combo">
           <button type="button" id="meaningBtn" class="led-active">Meaning</button>
-          <select id="langSelect" aria-label="Language">
-            <option value="all">എല്ലാം (ML + EN + SA)</option>
-            <option value="ml">മലയാളം (Malayalam)</option>
-            <option value="en">ഇംഗ്ലീഷ് (English)</option>
-            <option value="sa">സംസ്കൃതം (Sanskrit)</option>
+          <select id="langSelect">
+            <option value="all">എല്ലാം</option>
+            <option value="ml">മലയാളം</option>
+            <option value="en">ഇംഗ്ലീഷ്</option>
+            <option value="sa">സംസ്കൃതം</option>
           </select>
         </div>
         <button type="button" id="plusEnglishBtn">+ English</button>
       </div>
 
-      <div class="repeat-box">
-        <div class="repeat-row">
-          <div class="inline-group">
-            <button type="button" class="scope-btn" data-scope="verse" id="scopeVerseBtn">Repeat Verse</button>
-            <span class="v-stack">
-              <button type="button" class="v-arrow" data-counter="verseCount" data-dir="1">▲</button>
-              <span class="val-num" id="verseCountVal">1</span>
-              <button type="button" class="v-arrow" data-counter="verseCount" data-dir="-1">▼</button>
-            </span>
-            <span>times</span>
-          </div>
-          <div class="inline-group">
-            <span>Verse</span>
-            <span class="v-stack">
-              <button type="button" class="v-arrow" data-counter="verseStart" data-dir="1">▲</button>
-              <span class="val-num" id="verseStartVal">1</span>
-              <button type="button" class="v-arrow" data-counter="verseStart" data-dir="-1">▼</button>
-            </span>
-            <span>to</span>
-            <span class="v-stack">
-              <button type="button" class="v-arrow" data-counter="verseEnd" data-dir="1">▲</button>
-              <span class="val-num" id="verseEndVal">1</span>
-              <button type="button" class="v-arrow" data-counter="verseEnd" data-dir="-1">▼</button>
-            </span>
-          </div>
+      <div class="repeat-row">
+        <div class="inline-group">
+          <button type="button" class="scope-btn" data-scope="verse" id="scopeVerseBtn">Repeat Verse</button>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="verseCount" data-dir="1">▲</button>
+            <span class="val-num" id="verseCountVal">1</span>
+            <button type="button" class="v-arrow" data-counter="verseCount" data-dir="-1">▼</button>
+          </span>
+          <span>times</span>
         </div>
-
-        <div class="repeat-row">
-          <div class="inline-group">
-            <button type="button" class="scope-btn" data-scope="part" id="scopePartBtn">Repeat Part</button>
-            <span class="v-stack">
-              <button type="button" class="v-arrow" data-counter="partCount" data-dir="1">▲</button>
-              <span class="val-num" id="partCountVal">1</span>
-              <button type="button" class="v-arrow" data-counter="partCount" data-dir="-1">▼</button>
-            </span>
-            <span>times</span>
-          </div>
-          <div class="inline-group">
-            <span>Part</span>
-            <span class="v-stack">
-              <button type="button" class="v-arrow" data-counter="partStart" data-dir="1">▲</button>
-              <span class="val-num" id="partStartVal">1</span>
-              <button type="button" class="v-arrow" data-counter="partStart" data-dir="-1">▼</button>
-            </span>
-            <span>to</span>
-            <span class="v-stack">
-              <button type="button" class="v-arrow" data-counter="partEnd" data-dir="1">▲</button>
-              <span class="val-num" id="partEndVal">35</span>
-              <button type="button" class="v-arrow" data-counter="partEnd" data-dir="-1">▼</button>
-            </span>
-          </div>
+        <div class="inline-group">
+          <span>Verse</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="verseStart" data-dir="1">▲</button>
+            <span class="val-num" id="verseStartVal">1</span>
+            <button type="button" class="v-arrow" data-counter="verseStart" data-dir="-1">▼</button>
+          </span>
+          <span>to</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="verseEnd" data-dir="1">▲</button>
+            <span class="val-num" id="verseEndVal">1</span>
+            <button type="button" class="v-arrow" data-counter="verseEnd" data-dir="-1">▼</button>
+          </span>
         </div>
+      </div>
 
-        <div class="auto-row">
-          <span class="auto-label">After Repeat Auto Off</span>
-          <div class="auto-btns">
-            <button type="button" id="audioOffBtn">Audio Off</button>
-            <button type="button" id="closeAppBtn">Close</button>
-          </div>
+      <div class="repeat-row">
+        <div class="inline-group">
+          <button type="button" class="scope-btn" data-scope="part" id="scopePartBtn">Repeat Part</button>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="partCount" data-dir="1">▲</button>
+            <span class="val-num" id="partCountVal">1</span>
+            <button type="button" class="v-arrow" data-counter="partCount" data-dir="-1">▼</button>
+          </span>
+          <span>times</span>
+        </div>
+        <div class="inline-group">
+          <span>Part</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="partStart" data-dir="1">▲</button>
+            <span class="val-num" id="partStartVal">1</span>
+            <button type="button" class="v-arrow" data-counter="partStart" data-dir="-1">▼</button>
+          </span>
+          <span>to</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="partEnd" data-dir="1">▲</button>
+            <span class="val-num" id="partEndVal">35</span>
+            <button type="button" class="v-arrow" data-counter="partEnd" data-dir="-1">▼</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="auto-row">
+        <span class="auto-label">After Repeat Auto Off</span>
+        <div class="auto-btns">
+          <button type="button" id="audioOffBtn">Audio Off</button>
+          <button type="button" id="closeAppBtn">Close</button>
         </div>
       </div>
 
@@ -406,38 +347,217 @@
 
   <script>
     const TOTAL_PARTS = 35;
-    const STORAGE_KEY = "bas_gita_reader_state_v1";
-
     let currentLang = "all";
     let meaningOn = true;
     let plusEnglish = false;
     let ttsOn = false;
     let theme = "emerald";
-
     let repeatEnabled = false;
     let repeatScope = "part";
     let repeatDone = 0;
     let verseCount = 1, verseStart = 1, verseEnd = 1;
     let partCount = 1, partStart = 1, partEnd = TOTAL_PARTS;
     let endAction = "none";
-
     let activeIndex = 0;
     let isPlaying = false;
     let playTimer = null;
 
     const controlsPanel = document.getElementById("controlsPanel");
     const collapsedBar = document.getElementById("collapsedBar");
-    const hideSettingsBtn = document.getElementById("hideSettingsBtn");
-    const showSettingsBtn = document.getElementById("showSettingsBtn");
-    const chapterFilter = document.getElementById("chapterFilter");
     const partSelect = document.getElementById("partSelect");
     const langSelect = document.getElementById("langSelect");
-    const meaningBtn = document.getElementById("meaningBtn");
-    const plusEnglishBtn = document.getElementById("plusEnglishBtn");
-    const ttsBtn = document.getElementById("ttsBtn");
-    const audioOffBtn = document.getElementById("audioOffBtn");
-    const closeAppBtn = document.getElementById("closeAppBtn");
-    const statusPill = document.getElementById("statusPill");
-    const playBtn = document.getElementById("playBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    const sleepRestartBtn
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s.:-]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getAllVerses() {
+      const parts = (window.GITA_DATA && window.GITA_DATA.parts) || {};
+      const keys = Object.keys(parts).sort((a, b) => Number(a) - Number(b));
+      const all = keys.flatMap((k) => (Array.isArray(parts[k]) ? parts[k] : []));
+      const seen = new Set();
+      return all.filter((v) => {
+        const id = `${v.chapter}:${v.verse}`;
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+    }
+
+    function matchesSearch(v, rawQuery) {
+      const q = normalizeText(rawQuery);
+      if (!q) return true;
+      const ch = String(v.chapter || "");
+      const vs = String(v.verse || "");
+      const refMatch = q.match(/^(\d+)\s*[.:]\s*(\d+)$/);
+      if (refMatch) return ch === refMatch[1] && vs === refMatch[2];
+      const fields = [v.sa, v.en, v.ml, v.word, v.wordMeaning, v.meaning, v.meaningMl, v.meaningEn, `${ch}.${vs}`, `${ch}:${vs}`];
+      if (/^\d+$/.test(q)) return vs === q || ch === q || fields.some((f) => normalizeText(f).includes(q));
+      const tokens = q.split(" ").filter(Boolean);
+      const combined = normalizeText(fields.join(" "));
+      return tokens.every((t) => combined.includes(t));
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      langSelect.value = lang;
+      renderGita();
+    }
+
+    function syncDockUI() {
+      document.body.dataset.theme = theme;
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("led-active", b.dataset.theme === theme));
+      document.getElementById("verseCountVal").textContent = verseCount;
+      document.getElementById("verseStartVal").textContent = verseStart;
+      document.getElementById("verseEndVal").textContent = verseEnd;
+      document.getElementById("partCountVal").textContent = partCount;
+      document.getElementById("partStartVal").textContent = partStart;
+      document.getElementById("partEndVal").textContent = partEnd;
+      document.getElementById("meaningBtn").classList.toggle("led-active", meaningOn);
+      document.getElementById("plusEnglishBtn").classList.toggle("led-active", plusEnglish);
+      document.getElementById("ttsBtn").classList.toggle("led-active", ttsOn);
+      document.getElementById("audioOffBtn").classList.toggle("led-active", endAction === "audio");
+      document.getElementById("closeAppBtn").classList.toggle("led-active", endAction === "close");
+      document.getElementById("scopeVerseBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "verse");
+      document.getElementById("scopePartBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "part");
+      collapsedBar.classList.toggle("hidden", controlsPanel.classList.contains("open"));
+    }
+
+    function speakVerse(v) {
+      if (!ttsOn || !meaningOn || !v || !("speechSynthesis" in window)) return Promise.resolve();
+      return new Promise(resolve => {
+        try {
+          window.speechSynthesis.cancel();
+          const primary = currentLang === "en" ? (v.en || v.ml || "") : (v.ml || v.en || "");
+          const u1 = new SpeechSynthesisUtterance(primary);
+          u1.lang = currentLang === "en" ? "en-US" : "ml-IN";
+          u1.onend = () => {
+            if (plusEnglish && currentLang !== "en" && v.en) {
+              const u2 = new SpeechSynthesisUtterance(v.en);
+              u2.lang = "en-US";
+              u2.onend = resolve;
+              u2.onerror = resolve;
+              window.speechSynthesis.speak(u2);
+            } else resolve();
+          };
+          u1.onerror = resolve;
+          window.speechSynthesis.speak(u1);
+        } catch { resolve(); }
+      });
+    }
+
+    function renderGita() {
+      const container = document.getElementById("gita-list");
+      const chapterVal = document.getElementById("chapterFilter").value;
+      const query = document.getElementById("searchInput").value;
+      let verses = getAllVerses();
+
+      if (!verses.length) {
+        container.innerHTML = '<div class="empty">ഗീത ഫയലുകൾ ലോഡ് ആയിട്ടില്ല. gita1.js അതേ ഫോൾഡറിൽ ഉണ്ടോ എന്ന് നോക്കുക.</div>';
+        syncDockUI();
+        return;
+      }
+
+      if (chapterVal !== "all") verses = verses.filter((v) => String(v.chapter) === chapterVal);
+      if (query.trim()) verses = verses.filter((v) => matchesSearch(v, query));
+
+      if (!verses.length) {
+        container.innerHTML = '<div class="empty">ചേർത്ത ഫയലുകളിൽ ഈ തിരയലിന് അനുയോജ്യമായ ശ്ലോകങ്ങൾ കണ്ടെത്തിയില്ല.</div>';
+        syncDockUI();
+        return;
+      }
+
+      if (activeIndex >= verses.length) activeIndex = 0;
+
+      container.innerHTML = verses.map((v, idx) => {
+        const showSa = meaningOn && (currentLang === "all" || currentLang === "sa");
+        const showMl = meaningOn && (currentLang === "all" || currentLang === "ml");
+        const showEn = meaningOn && (currentLang === "all" || currentLang === "en" || plusEnglish);
+        const saHtml = showSa && v.sa ? `<p class="sa">${v.sa}</p>` : "";
+        const enHtml = showEn && v.en ? `<p class="en">${v.en}</p>` : "";
+        const mlHtml = showMl && v.ml ? `<p class="ml">${v.ml}</p>` : "";
+        const meaningText = meaningOn ? (v.wordMeaning || v.meaning || v.meaningMl || v.meaningEn || "") : "";
+        const meaningHtml = meaningText ? `<p class="meaning">വാക്കർത്ഥം: ${meaningText}</p>` : "";
+        return `
+          <article class="verse ${idx === activeIndex ? "active" : ""}" data-idx="${idx}">
+            <div class="meta">അധ്യായം ${v.chapter} · ശ്ലോകം ${v.verse}</div>
+            ${saHtml}${enHtml}${mlHtml}${meaningHtml}
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".verse").forEach(el => {
+        el.addEventListener("click", () => { activeIndex = Number(el.dataset.idx) || 0; renderGita(); });
+      });
+      syncDockUI();
+    }
+
+    function stopLoop() {
+      isPlaying = false;
+      clearTimeout(playTimer);
+      try { window.speechSynthesis?.cancel(); } catch {}
+      document.getElementById("playBtn").textContent = "Play";
+    }
+
+    async function stepLoop() {
+      if (!isPlaying) return;
+      const verses = getAllVerses();
+      if (!verses.length) return stopLoop();
+      renderGita();
+      await speakVerse(verses[activeIndex]);
+      if (!isPlaying) return;
+      playTimer = setTimeout(() => {
+        if (repeatEnabled && repeatScope === "verse") {
+          const maxV = Math.min(verses.length - 1, Math.max(verseStart, verseEnd) - 1);
+          const minV = Math.min(maxV, Math.max(0, verseStart - 1));
+          if (activeIndex < maxV) activeIndex++;
+          else {
+            repeatDone++;
+            if (repeatDone < verseCount) activeIndex = minV;
+            else { repeatDone = 0; if (endAction === "audio") return stopLoop(); if (endAction === "close") { stopLoop(); document.body.classList.add("sleep-mode"); return; } activeIndex = (activeIndex + 1 < verses.length) ? activeIndex + 1 : 0; }
+          }
+          stepLoop(); return;
+        }
+        if (activeIndex + 1 < verses.length) { activeIndex++; stepLoop(); }
+        else if (repeatEnabled && repeatScope === "part") {
+          repeatDone++;
+          if (repeatDone < partCount) { activeIndex = 0; stepLoop(); }
+          else { repeatDone = 0; if (endAction === "audio") return stopLoop(); if (endAction === "close") { stopLoop(); document.body.classList.add("sleep-mode"); return; } return stopLoop(); }
+        } else stopLoop();
+      }, 1500);
+    }
+
+    partSelect.innerHTML = Array.from({ length: TOTAL_PARTS }, (_, i) => `<option value="${i + 1}">Part ${i + 1}</option>`).join("");
+    document.getElementById("hideSettingsBtn").addEventListener("click", () => { controlsPanel.classList.remove("open"); syncDockUI(); });
+    document.getElementById("showSettingsBtn").addEventListener("click", () => { controlsPanel.classList.add("open"); syncDockUI(); });
+    document.getElementById("playBtn").addEventListener("click", () => { if (isPlaying) stopLoop(); else { isPlaying = true; document.getElementById("playBtn").textContent = "Pause"; stepLoop(); } });
+    document.getElementById("restartBtn").addEventListener("click", () => { repeatDone = 0; activeIndex = 0; isPlaying = true; document.getElementById("playBtn").textContent = "Pause"; stepLoop(); });
+    document.getElementById("meaningBtn").addEventListener("click", () => { meaningOn = !meaningOn; renderGita(); });
+    document.getElementById("plusEnglishBtn").addEventListener("click", () => { plusEnglish = !plusEnglish; meaningOn = true; renderGita(); });
+    document.getElementById("ttsBtn").addEventListener("click", () => { ttsOn = !ttsOn; if (ttsOn) { meaningOn = true; speakVerse(getAllVerses()[activeIndex]); } syncDockUI(); });
+    langSelect.addEventListener("change", () => setLang(langSelect.value));
+    document.querySelectorAll(".scope-btn").forEach(b => b.addEventListener("click", () => { repeatEnabled = !(repeatEnabled && repeatScope === b.dataset.scope); repeatScope = b.dataset.scope; repeatDone = 0; syncDockUI(); }));
+    document.querySelectorAll(".v-arrow").forEach(b => b.addEventListener("click", () => {
+      const d = Number(b.dataset.dir), k = b.dataset.counter;
+      if (k === "verseCount") verseCount = Math.min(999, Math.max(1, verseCount + d));
+      if (k === "partCount") partCount = Math.min(999, Math.max(1, partCount + d));
+      if (k === "verseStart") verseStart = Math.min(999, Math.max(1, verseStart + d));
+      if (k === "verseEnd") verseEnd = Math.min(999, Math.max(verseStart, verseEnd + d));
+      if (k === "partStart") partStart = Math.min(TOTAL_PARTS, Math.max(1, partStart + d));
+      if (k === "partEnd") partEnd = Math.min(TOTAL_PARTS, Math.max(partStart, partEnd + d));
+      syncDockUI();
+    }));
+    document.getElementById("audioOffBtn").addEventListener("click", () => { endAction = endAction === "audio" ? "none" : "audio"; syncDockUI(); });
+    document.getElementById("closeAppBtn").addEventListener("click", () => { endAction = endAction === "close" ? "none" : "close"; syncDockUI(); });
+    document.getElementById("sleepRestartBtn").addEventListener("click", () => { document.body.classList.remove("sleep-mode"); isPlaying = true; stepLoop(); });
+    document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => { theme = b.dataset.theme; syncDockUI(); }));
+    document.getElementById("chapterFilter").addEventListener("change", () => { activeIndex = 0; renderGita(); });
+    document.getElementById("searchInput").addEventListener("input", () => { activeIndex = 0; renderGita(); });
+    document.addEventListener("DOMContentLoaded", renderGita);
+  </script>
+</body>
+</html>
