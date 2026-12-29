@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bible & Torah Reader Shell</title>
+  <style>
+    :root {
+      --bg-1: #0d241c;
+      --bg-2: #08110e;
+      --gold: #d4af37;
+      --active-blue: #38bdf8;
+      --text: #f3f3f3;
+      --arrow-color: rgba(243, 243, 243, 0.85);
+      --border: rgba(212, 175, 55, 0.28);
+    }
+    body[data-theme="midnight"] { --bg-1: #161822; --bg-2: #090b10; }
+    body[data-theme="royal"] { --bg-1: #24190c; --bg-2: #0d0a06; }
+    body[data-theme="emerald"] { --bg-1: #0d241c; --bg-2: #08110e; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px 12px 295px;
+      background: #0f0f0f;
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.58;
+    }
+
+    /* Auto-hide Top & Bottom Ad Strips (hidden when empty) */
+    .ad-strip {
+      display: none;
+      width: 100%;
+      background: #141414;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: #ddd;
+      font-size: 12px;
+      text-align: center;
+      padding: 6px 10px;
+    }
+    .ad-strip.has-ad { display: block; }
+    .ad-strip-top { position: sticky; top: 0; z-index: 30; }
+    .ad-strip-bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; }
+
+    .wrap { max-width: 840px; margin: 0 auto; }
+    .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mode-tab {
+      background: #181818;
+      color: #fff;
+      border: 1px solid #383838;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      border-color: var(--active-blue);
+      color: var(--active-blue);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    button, select, input {
+      background: #1a1a1a;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    input[type="search"] { cursor: text; flex: 1 1 160px; }
+    .scholar-note {
+      background: #141a18;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #ddd;
+      margin-bottom: 10px;
+    }
+    .status-bar {
+      font-size: 12px;
+      color: var(--active-blue);
+      margin-bottom: 8px;
+      min-height: 18px;
+    }
+    .verse-card {
+      background: radial-gradient(circle at top, var(--bg-1), var(--bg-2));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      scroll-margin-top: 46px;
+    }
+    .verse-card.active {
+      border-color: var(--active-blue);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+    .meta { font-size: 12px; color: #aaa; margin-bottom: 4px; }
+    .orig-line { font-size: 14.5px; color: #ffd166; margin: 4px 0; }
+    .orig-missing { font-size: 12px; color: #f59e0b; margin: 4px 0; }
+    .tr-line { font-size: 14.5px; color: #a8dadc; margin: 4px 0; }
+    .en-line { font-size: 13.5px; color: #e5e5e5; margin: 4px 0; }
+    .reading-line {
+      background: rgba(56, 189, 248, 0.16);
+      border-left: 3px solid var(--active-blue);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .empty { background: #1a1a1a; padding: 14px; border-radius: 8px; border: 1px solid #333; }
+
+    body.sleep-mode .wrap,
+    body.sleep-mode .dock-wrap,
+    body.sleep-mode .ad-strip { display: none !important; }
+    body.sleep-mode {
+      padding: 0;
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sleep-overlay { display: none; flex-direction: column; align-items: center; gap: 12px; }
+    body.sleep-mode .sleep-overlay { display: flex; }
+    .sleep-restart-btn {
+      background: var(--active-blue);
+      color: #06121a;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-weight: 700;
+    }
+
+    .dock-wrap {
+      position: fixed;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(97vw, 840px);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .controls-panel {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(12, 18, 15, 0.98);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 11px;
+    }
+    .controls-panel.open { display: flex; }
+    .row-top { display: grid; grid-template-columns: 1fr auto auto; gap: 5px; }
+    .row-meaning {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      gap: 4px;
+      align-items: center;
+    }
+    .row-meaning button, .row-meaning select { padding: 5px 6px; font-size: 11px; min-width: 0; }
+    .row-meaning select { color: var(--active-blue); border-color: var(--active-blue); }
+    .lang-search-row { display: flex; gap: 5px; }
+    .lang-search-row input { flex: 1; padding: 4px 8px; font-size: 11px; border-color: rgba(56, 189, 248, 0.45); }
+    .scholar-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #141d19;
+      border: 1px solid rgba(243, 243, 243, 0.14);
+      border-radius: 7px;
+      padding: 4px 7px;
+    }
+    .led-active { color: var(--active-blue) !important; border-color: var(--active-blue) !important; }
+    button.primary { background: var(--gold); color: #111; border: none; font-weight: 700; }
+    .repeat-row, .auto-row, .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: #141d19;
+      border: 1px solid rgba(243, 243, 243, 0.14);
+      border-radius: 7px;
+      padding: 4px 7px;
+    }
+    .inline-group { display: inline-flex; align-items: center; gap: 4px; }
+    .v-stack { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+    .v-arrow { background: transparent !important; border: none !important; color: var(--arrow-color) !important; padding: 0 4px; font-size: 8.5px; }
+    .val-num { color: var(--active-blue); font-weight: 700; min-width: 22px; text-align: center; }
+    .auto-label { font-size: 10.5px; color: var(--gold); font-weight: 700; }
+    .auto-btns, .theme-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .settings-toggle-btn { margin-left: auto; border-radius: 999px; border-color: rgba(212, 175, 55, 0.6); padding: 4px 12px; font-weight: 700; }
+    .collapsed-bar { display: flex; justify-content: flex-end; }
+    .collapsed-bar.hidden { display: none; }
+  </style>
+</head>
+<body data-theme="emerald">
+  <div class="ad-strip ad-strip-top" id="topAdStrip"></div>
+
+  <div class="sleep-overlay">
+    <div class="sleep-title">Sleeping Mode</div>
+    <button type="button" class="sleep-restart-btn" id="sleepRestartBtn">Restart</button>
+  </div>
+
+  <div class="wrap">
+    <h2 id="readerHeading">ബൈബിൾ & തോറ റീഡർ</h2>
+
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="mode-tab active" data-mode="ot">പഴയ നിയമം (Old Testament)</button>
+      <button type="button" class="mode-tab" data-mode="nt">പുതിയ നിയമം (New Testament)</button>
+      <button type="button" class="mode-tab" data-mode="torah">തോറ / തനഖ് (Torah / Tanakh)</button>
+    </div>
+
+    <div class="controls">
+      <select id="bookSelect" aria-label="Book"></select>
+      <select id="chapterSelect" aria-label="Chapter"></select>
+      <input id="searchInput" type="search" placeholder="വാക്യ നമ്പർ / വാക്ക് തിരയൂ..." autocomplete="off" />
+    </div>
+
+    <div class="scholar-note" id="scholarNote">
+      <strong>കുറിപ്പ്:</strong> ഇംഗ്ലീഷ് അടിസ്ഥാനമായി ഓൺലൈനിൽ നിന്നാണ് അധ്യായങ്ങൾ വരുന്നത്. ഹീബ്രു/അരമായ, സുറിയാനി ഒറിജിനൽ ബട്ടണുകൾ ചെറിയ ഭാഗങ്ങളിൽ മാത്രമേ ലഭ്യമാകൂ; ലഭ്യമല്ലാത്ത ഭാഗങ്ങളിൽ <em>"ഈ അധ്യായത്തിൽ ഒറിജിനൽ ഭാഷ ലഭ്യമല്ല"</em> എന്ന് കാണിക്കും.
+    </div>
+
+    <div class="status-bar" id="statusBar">തയ്യാറാണ്</div>
+    <div id="verseList"></div>
+  </div>
+
+  <div class="dock-wrap">
+    <div class="controls-panel open" id="controlsPanel">
+      <div class="row-top">
+        <select id="partQuickSelect" aria-label="Active Mode Summary"></select>
+        <button type="button" id="playBtn" class="primary">Play</button>
+        <button type="button" id="restartBtn">Restart</button>
+      </div>
+
+      <div class="lang-search-row">
+        <input id="langSearchInput" type="search" placeholder="ഭാഷ തിരയൂ (A–Z ലിസ്റ്റ് ഫിൽട്ടർ ചെയ്യാൻ)..." autocomplete="off" />
+        <button type="button" id="langSearchClearBtn">Clear</button>
+      </div>
+
+      <div class="row-meaning">
+        <button type="button" id="ttsBtn">Meaning Read</button>
+        <button type="button" id="meaningBtn" class="led-active">Meaning</button>
+        <select id="langSelect" aria-label="Language"></select>
+        <button type="button" id="plusEnglishBtn">+ English</button>
+      </div>
+
+      <div class="scholar-row">
+        <span class="auto-label">Original (Optional):</span>
+        <button type="button" id="hebrewBtn">Hebrew / Aramaic (Partial)</button>
+        <button type="button" id="syriacBtn">Syriac (Partial)</button>
+      </div>
+
+      <div class="repeat-row">
+        <div class="inline-group">
+          <button type="button" class="scope-btn" data-scope="verse" id="scopeVerseBtn">Repeat Verse</button>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="verseCount" data-dir="1">▲</button>
+            <span class="val-num" id="verseCountVal">1</span>
+            <button type="button" class="v-arrow" data-counter="verseCount" data-dir="-1">▼</button>
+          </span>
+          <span>times</span>
+        </div>
+        <div class="inline-group">
+          <span>Verse</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="verseStart" data-dir="1">▲</button>
+            <span class="val-num" id="verseStartVal">1</span>
+            <button type="button" class="v-arrow" data-counter="verseStart" data-dir="-1">▼</button>
+          </span>
+          <span>to</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="verseEnd" data-dir="1">▲</button>
+            <span class="val-num" id="verseEndVal">1</span>
+            <button type="button" class="v-arrow" data-counter="verseEnd" data-dir="-1">▼</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="repeat-row">
+        <div class="inline-group">
+          <button type="button" class="scope-btn" data-scope="part" id="scopePartBtn">Repeat Part</button>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="partCount" data-dir="1">▲</button>
+            <span class="val-num" id="partCountVal">1</span>
+            <button type="button" class="v-arrow" data-counter="partCount" data-dir="-1">▼</button>
+          </span>
+          <span>times</span>
+        </div>
+        <div class="inline-group">
+          <span>Chapter</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="partStart" data-dir="1">▲</button>
+            <span class="val-num" id="partStartVal">1</span>
+            <button type="button" class="v-arrow" data-counter="partStart" data-dir="-1">▼</button>
+          </span>
+          <span>to</span>
+          <span class="v-stack">
+            <button type="button" class="v-arrow" data-counter="partEnd" data-dir="1">▲</button>
+            <span class="val-num" id="partEndVal">1</span>
+            <button type="button" class="v-arrow" data-counter="partEnd" data-dir="-1">▼</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="auto-row">
+        <span class="auto-label">After Repeat Auto Off</span>
+        <div class="auto-btns">
+          <button type="button" id="audioOffBtn">Audio Off</button>
+          <button type="button" id="closeAppBtn">Close</button>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <div class="theme-group">
+          <button type="button" class="theme-btn led-active" data-theme="emerald">Emerald</button>
+          <button type="button" class="theme-btn" data-theme="midnight">Midnight</button>
+          <button type="button" class="theme-btn" data-theme="royal">Royal</button>
+        </div>
+        <button type="button" class="settings-toggle-btn led-active" id="hideSettingsBtn">Settings / Hide</button>
+      </div>
+    </div>
+
+    <div class="collapsed-bar hidden" id="collapsedBar">
+      <button type="button" class="settings-toggle-btn" id="showSettingsBtn">Settings / Show</button>
+    </div>
+  </div>
+
+  <div class="ad-strip ad-strip-bottom" id="bottomAdStrip"></div>
+
+  <script>
+    const AD_ROTATION_ITEMS = []; // Add { html: "..." } when ads are live; stays hidden when empty.
+
+    function initAdStrips() {
+      const topEl = document.getElementById("topAdStrip");
+      const botEl = document.getElementById("bottomAdStrip");
+      if (!AD_ROTATION_ITEMS.length) {
+        topEl.classList.remove("has-ad");
+        botEl.classList.remove("has-ad");
+        document.body.style.paddingBottom = "255px";
+        return;
+      }
+      let idx = 0;
+      const renderAds = () => {
+        const item = AD_ROTATION_ITEMS[idx % AD_ROTATION_ITEMS.length];
+        topEl.innerHTML = item.html || "";
+        botEl.innerHTML = item.html || "";
+        topEl.classList.toggle("has-ad", Boolean(item.html));
+        botEl.classList.toggle("has-ad", Boolean(item.html));
+        document.body.style.paddingBottom = botEl.classList.contains("has-ad") ? "295px" : "255px";
+        idx++;
+      };
+      renderAds();
+      if (AD_ROTATION_ITEMS.length > 1) setInterval(renderAds, 20000);
+    }
+
+    const MODES = {
+      ot: {
+        label: "പഴയ നിയമം (Old Testament)",
+        books: [
+          ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27], ["Numbers", 36], ["Deuteronomy", 34],
+          ["Joshua", 24], ["Judges", 21], ["Ruth", 4], ["1 Samuel", 31], ["2 Samuel", 24],
+          ["1 Kings", 22], ["2 Kings", 25], ["1 Chronicles", 29], ["2 Chronicles", 36], ["Ezra", 10],
+          ["Nehemiah", 13], ["Esther", 10], ["Job", 42], ["Psalms", 150], ["Proverbs", 31],
+          ["Ecclesiastes", 12], ["Song of Solomon", 8], ["Isaiah", 66], ["Jeremiah", 52], ["Lamentations", 5],
+          ["Ezekiel", 48], ["Daniel", 12], ["Hosea", 14], ["Joel", 3], ["Amos", 9],
+          ["Obadiah", 1], ["Jonah", 4], ["Micah", 7], ["Nahum", 3], ["Habakkuk", 3],
+          ["Zephaniah", 3], ["Haggai", 2], ["Zechariah", 14], ["Malachi", 4]
+        ]
+      },
+      nt: {
+        label: "പുതിയ നിയമം (New Testament)",
+        books: [
+          ["Matthew", 28], ["Mark", 16], ["Luke", 24], ["John", 21], ["Acts", 28],
+          ["Romans", 16], ["1 Corinthians", 16], ["2 Corinthians", 13], ["Galatians", 6], ["Ephesians", 6],
+          ["Philippians", 4], ["Colossians", 4], ["1 Thessalonians", 5], ["2 Thessalonians", 3], ["1 Timothy", 6],
+          ["2 Timothy", 4], ["Titus", 3], ["Philemon", 1], ["Hebrews", 13], ["James", 5],
+          ["1 Peter", 5], ["2 Peter", 3], ["1 John", 5], ["2 John", 1], ["3 John", 1],
+          ["Jude", 1], ["Revelation", 22]
+        ]
+      },
+      torah: {
+        label: "തോറ / തനഖ് (Torah / Tanakh)",
+        books: [
+          ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27], ["Numbers", 36], ["Deuteronomy", 34],
+          ["Joshua", 24], ["1 Samuel", 31], ["2 Samuel", 24], ["1 Kings", 22], ["2 Kings", 25],
+          ["Isaiah", 66], ["Jeremiah", 52], ["Ezekiel", 48], ["Hosea", 14], ["Joel", 3],
+          ["Amos", 9], ["Obadiah", 1], ["Jonah", 4], ["Micah", 7], ["Nahum", 3],
+          ["Habakkuk", 3], ["Zephaniah", 3], ["Haggai", 2], ["Zechariah", 14], ["Malachi", 4],
+          ["Psalms", 150], ["Proverbs", 31], ["Job", 42], ["Song of Solomon", 8], ["Ruth", 4],
+          ["Lamentations", 5], ["Ecclesiastes", 12], ["Esther", 10], ["Daniel", 12], ["Ezra", 10],
+          ["Nehemiah", 13], ["1 Chronicles", 29], ["2 Chronicles", 36]
+        ]
+      }
+    };
+
+    const WORLD_LANG_CODES = [
+      "af","am","ar","az","be","bg","bn","bs","ca","ceb","co","cs","cy","da","de","el","en","eo",
+      "es","et","eu","fa","fi","fr","fy","ga","gd","gl","gu","ha","haw","he","hi","hmn","hr","ht",
+      "hu","hy","id","ig","is","it","ja","jv","ka","kk","km","kn","ko","ku","ky","la","lb","lo",
+      "lt","lv","mg","mi","mk","ml","mn","mr","ms","mt","my","ne","nl","no","ny","or","pa","pl",
+      "ps","pt","ro","ru","rw","sa","sd","si","sk","sl","sm","sn","so","sq","sr","st","su","sv",
+      "sw","ta","te","tg","th","tk","tl","tr","tt","ug","uk","ur","uz","vi","xh","yi","yo","zh","zu"
+    ];
+
+    const TTS_LANG_MAP = {
+      ml: "ml-IN", en: "en-US", hi: "hi-IN", ta: "ta-IN", te: "te-IN",
+      kn: "kn-IN", bn: "bn-IN", mr: "mr-IN", gu: "gu-IN", pa: "pa-IN",
+      ar: "ar-SA", ur: "ur-PK", fr: "fr-FR", de: "de-DE", es: "es-ES",
+      pt: "pt-PT", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR", zh: "zh-CN", he: "he-IL"
+    };
+
+    let currentMode = "ot", currentBook = "Genesis", currentChapter = 1;
+    let versesCache = [], activeIndex = 0;
+    let currentLang = "ml", meaningOn = true, plusEnglish = false;
+    let showHebrew = false, showSyriac = false, ttsOn = false, theme = "emerald";
+    let repeatEnabled = false, repeatScope = "part", repeatDone = 0;
+    let verseCount = 1, verseStart = 1, verseEnd = 1;
+    let partCount = 1, partStart = 1, partEnd = 50;
+    let endAction = "none", isPlaying = false, playTimer = null, loopToken = 0;
+    const trCache = new Map();
+
+    const bookSelect = document.getElementById("bookSelect");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const partQuickSelect = document.getElementById("partQuickSelect");
+    const langSelect = document.getElementById("langSelect");
+    const langSearchInput = document.getElementById("langSearchInput");
+    const statusBar = document.getElementById("statusBar");
+    const controlsPanel = document.getElementById("controlsPanel");
+    const collapsedBar = document.getElementById("collapsedBar");
+
+    function getSortedWorldLanguages() {
+      let dn = null;
+      try { dn = new Intl.DisplayNames(["en"], { type: "language" }); } catch {}
+      return WORLD_LANG_CODES
+        .map((code) => ({ code, name: (dn && dn.of(code)) || code.toUpperCase() }))
+        .sort((a, b) => a.name.localeCompare(b.name, "en"));
+    }
+    const ALL_WORLD_LANGS = getSortedWorldLanguages();
+
+    function populateLanguageDropdown(filter = "") {
+      const q = String(filter || "").trim().toLowerCase();
+      const list = q
+        ? ALL_WORLD_LANGS.filter((l) => l.name.toLowerCase().includes(q) || l.code.toLowerCase().includes(q))
+        : ALL_WORLD_LANGS;
+      const opts = [
+        `<option value="all">All / English Base</option>`,
+        ...list.map((l) => `<option value="${l.code}">${l.name} (${l.code})</option>`)
+      ];
+      if (currentLang !== "all" && !list.some((l) => l.code === currentLang)) {
+        const cur = ALL_WORLD_LANGS.find((l) => l.code === currentLang);
+        if (cur) opts.splice(1, 0, `<option value="${cur.code}">${cur.name} (${cur.code})</option>`);
+      }
+      langSelect.innerHTML = opts.join("");
+      langSelect.value = currentLang;
+    }
+
+    function getBookChapterCount(mode, bookName) {
+      const found = (MODES[mode]?.books || []).find(([b]) => b === bookName);
+      return found ? found[1] : 1;
+    }
+
+    function populateBooksAndChapters(keepBook = false) {
+      const books = MODES[currentMode].books;
+      bookSelect.innerHTML = books.map(([b]) => `<option value="${b}">${b}</option>`).join("");
+      if (!keepBook || !books.some(([b]) => b === currentBook)) currentBook = books[0][0];
+      bookSelect.value = currentBook;
+      const maxCh = getBookChapterCount(currentMode, currentBook);
+      currentChapter = Math.min(Math.max(1, currentChapter), maxCh);
+      chapterSelect.innerHTML = Array.from({ length: maxCh }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+      chapterSelect.value = String(currentChapter);
+      partStart = 1; partEnd = maxCh;
+      partQuickSelect.innerHTML = `<option value="${currentMode}">${MODES[currentMode].label} · ${currentBook} (${maxCh} Ch)</option>`;
+    }
+
+    async function fetchChapterVerses(book, chapter) {
+      const cacheKey = `bible_v1_${book}_${chapter}`;
+      const saved = localStorage.getItem(cacheKey);
+      if (saved) { try { return JSON.parse(saved); } catch {} }
+      statusBar.textContent = `ഓൺലൈനിൽ നിന്ന് വലിച്ചെടുക്കുന്നു: ${book} ${chapter}...`;
+      const res = await fetch(`https://bible-api.com/${encodeURIComponent(`${book} ${chapter}`)}?translation=web`);
+      if (!res.ok) throw new Error("API fetch failed");
+      const data = await res.json();
+      const verses = (data.verses || []).map((v) => ({ verse: v.verse, en: String(v.text || "").trim(), hebrew: "", syriac: "" }));
+      try { localStorage.setItem(cacheKey, JSON.stringify(verses)); } catch {}
+      return verses;
+    }
+
+    async function fetchAutoTranslation(text, targetLang) {
+      if (!text || targetLang === "all" || targetLang === "en") return text;
+      const key = `${targetLang}::${text}`;
+      if (trCache.has(key)) return trCache.get(key);
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        if (!res.ok) return "";
+        const data = await res.json();
+        const out = (data?.[0] || []).map((r) => r?.[0] || "").join("").trim();
+        if (out) trCache.set(key, out);
+        return out;
+      } catch { return ""; }
+    }
+
+    function normalizeText(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+    function getFilteredVerses() {
+      const q = normalizeText(document.getElementById("searchInput").value);
+      if (!q) return versesCache;
+      return versesCache.filter((v) => String(v.verse) === q || normalizeText(v.en).includes(q));
+    }
+
+    function hasTtsVoiceForLang(langCode) {
+      if (!("speechSynthesis" in window)) return false;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return true;
+      const target = (TTS_LANG_MAP[langCode] || langCode).toLowerCase();
+      const prefix = target.split("-")[0];
+      return voices.some((v) => (v.lang || "").toLowerCase().startsWith(prefix));
+    }
+
+    function syncDockUI() {
+      document.body.dataset.theme = theme;
+      document.querySelectorAll(".theme-btn").forEach((b) => b.classList.toggle("led-active", b.dataset.theme === theme));
+      document.getElementById("verseCountVal").textContent = verseCount;
+      document.getElementById("verseStartVal").textContent = verseStart;
+      document.getElementById("verseEndVal").textContent = verseEnd;
+      document.getElementById("partCountVal").textContent = partCount;
+      document.getElementById("partStartVal").textContent = partStart;
+      document.getElementById("partEndVal").textContent = partEnd;
+      document.getElementById("meaningBtn").classList.toggle("led-active", meaningOn);
+      document.getElementById("plusEnglishBtn").classList.toggle("led-active", plusEnglish);
+      document.getElementById("hebrewBtn").classList.toggle("led-active", showHebrew);
+      document.getElementById("syriacBtn").classList.toggle("led-active", showSyriac);
+      document.getElementById("ttsBtn").classList.toggle("led-active", ttsOn);
+      document.getElementById("audioOffBtn").classList.toggle("led-active", endAction === "audio");
+      document.getElementById("closeAppBtn").classList.toggle("led-active", endAction === "close");
+      document.getElementById("scopeVerseBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "verse");
+      document.getElementById("scopePartBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "part");
+      collapsedBar.classList.toggle("hidden", controlsPanel.classList.contains("open"));
+    }
+
+    async function renderVerses() {
+      const container = document.getElementById("verseList");
+      const list = getFilteredVerses();
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">വാക്യങ്ങൾ ലഭ്യമല്ല (നെറ്റ് കണക്ഷൻ പരിശോധിക്കുക).</div>`;
+        syncDockUI(); return;
+      }
+      if (activeIndex >= list.length) activeIndex = 0;
+
+      container.innerHTML = list.map((v, idx) => {
+        const hebrewHtml = showHebrew ? (v.hebrew ? `<p class="orig-line" dir="rtl">${v.hebrew}</p>` : `<p class="orig-missing">Hebrew / Aramaic: ഈ അധ്യായത്തിൽ ഒറിജിനൽ ഭാഷ ലഭ്യമല്ല</p>`) : "";
+        const syriacHtml = showSyriac ? (v.syriac ? `<p class="orig-line" dir="rtl">${v.syriac}</p>` : `<p class="orig-missing">Syriac: ഈ അധ്യായത്തിൽ ഒറിജിനൽ ഭാഷ ലഭ്യമല്ല</p>`) : "";
+        const cachedTr = (meaningOn && currentLang !== "all" && currentLang !== "en") ? (trCache.get(`${currentLang}::${v.en}`) || "") : "";
+        const trHtml = (meaningOn && currentLang !== "all" && currentLang !== "en") ? `<p class="tr-line" data-tr-idx="${idx}">${cachedTr || "വിവർത്തനം ലോഡ് ആകുന്നു..."}</p>` : "";
+        const enHtml = (currentLang === "all" || currentLang === "en" || plusEnglish || !meaningOn) ? `<p class="en-line">${v.en}</p>` : "";
+        return `<article class="verse-card ${idx === activeIndex ? "active" : ""}" data-idx="${idx}"><div class="meta">${MODES[currentMode].label} · ${currentBook} ${currentChapter}:${v.verse}</div>${hebrewHtml}${syriacHtml}${trHtml}${enHtml}</article>`;
+      }).join("");
+
+      container.querySelectorAll(".verse-card").forEach((el) => {
+        el.addEventListener("click", () => {
+          activeIndex = Number(el.dataset.idx) || 0;
+          renderVerses();
+          if (ttsOn && !isPlaying) speakVerse(list[activeIndex], loopToken);
+        });
+      });
+
+      if (meaningOn && currentLang !== "all" && currentLang !== "en") {
+        const activeV = list[activeIndex];
+        if (activeV) {
+          const tr = await fetchAutoTranslation(activeV.en, currentLang);
+          const target = container.querySelector(`.verse-card[data-idx="${activeIndex}"] p[data-tr-idx="${activeIndex}"]`);
+          if (target) target.textContent = tr || activeV.en;
+        }
+      }
+      if (isPlaying) container.querySelector(".verse-card.active")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      syncDockUI();
+    }
+
+    function speakQueue(items, token, cardEl) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window) || !items.length) return resolve();
+        window.speechSynthesis.cancel();
+        let i = 0;
+        function next() {
+          if ((!isPlaying && !ttsOn) || token !== loopToken || i >= items.length) {
+            cardEl?.querySelectorAll(".reading-line").forEach((el) => el.classList.remove("reading-line"));
+            return resolve();
+          }
+          const { text, lang, selector, canSpeak } = items[i++];
+          if (!text) return next();
+          cardEl?.querySelectorAll(".reading-line").forEach((el) => el.classList.remove("reading-line"));
+          cardEl?.querySelector(selector)?.classList.add("reading-line");
+          if (!canSpeak) return setTimeout(next, 1400);
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; u.onend = next; u.onerror = next;
+            window.speechSynthesis.speak(u);
+          } catch { next(); }
+        }
+        next();
+      });
+    }
+
+    async function speakVerse(v, token = loopToken) {
+      if (!ttsOn || !v) return;
+      const cardEl = document.querySelector(`.verse-card[data-idx="${activeIndex}"]`);
+      const queue = [];
+      if (meaningOn && currentLang !== "all" && currentLang !== "en") {
+        const tr = await fetchAutoTranslation(v.en, currentLang);
+        if (tr) {
+          queue.push({
+            text: tr,
+            lang: TTS_LANG_MAP[currentLang] || `${currentLang}-${currentLang.toUpperCase()}`,
+            selector: ".tr-line",
+            canSpeak: hasTtsVoiceForLang(currentLang)
+          });
+        }
+      }
+      if (currentLang === "all" || currentLang === "en" || plusEnglish || !meaningOn) {
+        queue.push({ text: v.en, lang: "en-US", selector: ".en-line", canSpeak: hasTtsVoiceForLang("en") });
+      }
+      return speakQueue(queue, token, cardEl);
+    }
+
+    async function loadCurrentChapter(resetIndex = true) {
+      try {
+        versesCache = await fetchChapterVerses(currentBook, currentChapter);
+        if (resetIndex) activeIndex = 0;
+        statusBar.textContent = `${MODES[currentMode].label} — ${currentBook} ${currentChapter} (${versesCache.length} വാക്യങ്ങൾ)`;
+      } catch {
+        versesCache = [];
+        statusBar.textContent = `API-യിൽ നിന്ന് വലിച്ചെടുക്കാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.`;
+      }
+      await renderVerses();
+    }
+
+    function stopLoop() {
+      isPlaying = false; loopToken++; clearTimeout(playTimer);
+      try { window.speechSynthesis?.cancel(); } catch {}
+      document.getElementById("playBtn").textContent = "Play";
+      syncDockUI();
+    }
+
+    function applyAutoOff() {
+      stopLoop();
+      if (endAction === "close") document.body.classList.add("sleep-mode");
+    }
+
+    async function stepLoop(token = loopToken) {
+      if (!isPlaying || token !== loopToken) return;
+      const list = getFilteredVerses();
+      if (!list.length) return stopLoop();
+      await renderVerses();
+      await speakVerse(list[activeIndex], token);
+      if (!isPlaying || token !== loopToken) return;
+
+      playTimer = setTimeout(async () => {
+        if (!isPlaying || token !== loopToken) return;
+        if (repeatEnabled && repeatScope === "verse") {
+          const maxV = Math.min(list.length - 1, Math.max(verseStart, verseEnd) - 1);
+          const minV = Math.min(maxV, Math.max(0, verseStart - 1));
+          if (activeIndex < maxV) activeIndex++;
+          else {
+            repeatDone++;
+            if (repeatDone < verseCount) activeIndex = minV;
+            else { repeatDone = 0; if (endAction !== "none") return applyAutoOff(); activeIndex = (activeIndex + 1 < list.length) ? activeIndex + 1 : 0; }
+          }
+          return stepLoop(token);
+        }
+        if (activeIndex + 1 < list.length) { activeIndex++; return stepLoop(token); }
+        const maxCh = getBookChapterCount(currentMode, currentBook);
+        const endCh = Math.min(maxCh, Math.max(partStart, partEnd));
+        const startCh = Math.min(endCh, Math.max(1, partStart));
+        if (repeatEnabled && repeatScope === "part") {
+          if (currentChapter < endCh) { currentChapter++; chapterSelect.value = String(currentChapter); activeIndex = 0; await loadCurrentChapter(false); return stepLoop(token); }
+          repeatDone++;
+          if (repeatDone < partCount) { currentChapter = startCh; chapterSelect.value = String(currentChapter); activeIndex = 0; await loadCurrentChapter(false); return stepLoop(token); }
+        }
+        if (endAction !== "none") return applyAutoOff();
+        stopLoop();
+      }, 700);
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => btn.addEventListener("click", () => {
+      stopLoop(); currentMode = btn.dataset.mode;
+      document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === btn));
+      populateBooksAndChapters(false); loadCurrentChapter(true);
+    }));
+    bookSelect.addEventListener("change", () => { stopLoop(); currentBook = bookSelect.value; currentChapter = 1; populateBooksAndChapters(true); loadCurrentChapter(true); });
+    chapterSelect.addEventListener("change", () => { stopLoop(); currentChapter = Number(chapterSelect.value) || 1; loadCurrentChapter(true); });
+    document.getElementById("searchInput").addEventListener("input", () => { activeIndex = 0; renderVerses(); });
+    langSearchInput.addEventListener("input", () => populateLanguageDropdown(langSearchInput.value));
+    document.getElementById("langSearchClearBtn").addEventListener("click", () => { langSearchInput.value = ""; populateLanguageDropdown(""); });
+    langSelect.addEventListener("change", () => { currentLang = langSelect.value; renderVerses(); });
+    document.getElementById("meaningBtn").addEventListener("click", () => { meaningOn = !meaningOn; renderVerses(); });
+    document.getElementById("plusEnglishBtn").addEventListener("click", () => { plusEnglish = !plusEnglish; meaningOn = true; renderVerses(); });
+    document.getElementById("hebrewBtn").addEventListener("click", () => { showHebrew = !showHebrew; renderVerses(); });
+    document.getElementById("syriacBtn").addEventListener("click", () => { showSyriac = !showSyriac; renderVerses(); });
+    document.getElementById("ttsBtn").addEventListener("click", () => { ttsOn = !ttsOn; if (ttsOn) speakVerse(getFilteredVerses()[activeIndex], loopToken); else { try { window.speechSynthesis?.cancel(); } catch {} } syncDockUI(); });
+    document.getElementById("playBtn").addEventListener("click", () => { if (isPlaying) stopLoop(); else { isPlaying = true; ttsOn = true; loopToken++; document.getElementById("playBtn").textContent = "Pause"; stepLoop(loopToken); } });
+    document.getElementById("restartBtn").addEventListener("click", () => { repeatDone = 0; activeIndex = 0; isPlaying = true; ttsOn = true; loopToken++; document.getElementById("playBtn").textContent = "Pause"; stepLoop(loopToken); });
+    document.querySelectorAll(".scope-btn").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.scope; repeatEnabled = !(repeatEnabled && repeatScope === k); repeatScope = k; repeatDone = 0; syncDockUI(); }));
+    document.querySelectorAll(".v-arrow").forEach((b) => b.addEventListener("click", () => {
+      const d = Number(b.dataset.dir), k = b.dataset.counter, maxCh = getBookChapterCount(currentMode, currentBook);
+      if (k === "verseCount") verseCount = Math.min(999, Math.max(1, verseCount + d));
+      if (k === "verseStart") verseStart = Math.min(999, Math.max(1, verseStart + d));
+      if (k === "verseEnd") verseEnd = Math.min(999, Math.max(verseStart, verseEnd + d));
+      if (k === "partCount") partCount = Math.min(999, Math.max(1, partCount + d));
+      if (k === "partStart") partStart = Math.min(maxCh, Math.max(1, partStart + d));
+      if (k === "partEnd") partEnd = Math.min(maxCh, Math.max(partStart, partEnd + d));
+      repeatDone = 0; syncDockUI();
+    }));
+    document.getElementById("audioOffBtn").addEventListener("click", () => { endAction = endAction === "audio" ? "none" : "audio"; syncDockUI(); });
+    document.getElementById("closeAppBtn").addEventListener("click", () => { endAction = endAction === "close" ? "none" : "close"; syncDockUI(); });
+    document.getElementById("sleepRestartBtn").addEventListener("click", () => { document.body.classList.remove("sleep-mode"); repeatDone = 0; isPlaying = true; ttsOn = true; loopToken++; document.getElementById("playBtn").textContent = "Pause"; stepLoop(loopToken); });
+    document.querySelectorAll(".theme-btn").forEach((b) => b.addEventListener("click", () => { theme = b.dataset.theme; syncDockUI(); }));
+    document.getElementById("hideSettingsBtn").addEventListener("click", () => { controlsPanel.classList.remove("open"); syncDockUI(); });
+    document.getElementById("showSettingsBtn").addEventListener("click", () => { controlsPanel.classList.add("open"); syncDockUI(); });
+
+    initAdStrips();
+    populateLanguageDropdown("");
+    populateBooksAndChapters(false);
+    loadCurrentChapter(true);
+  </script>
+</body>
+</html>
