@@ -431,9 +431,43 @@
         .trim();
     }
 
+    function getPartsMap() {
+      return (window.GITA_DATA && window.GITA_DATA.parts) || {};
+    }
+
+    function getLoadedPartNumbers() {
+      const parts = getPartsMap();
+      return Object.keys(parts)
+        .map(Number)
+        .filter((n) => Array.isArray(parts[n]) && parts[n].length > 0)
+        .sort((a, b) => a - b);
+    }
+
+    function buildPartOptions() {
+      const loaded = getLoadedPartNumbers();
+      const prev = partSelect.value;
+      if (!loaded.length) {
+        partSelect.innerHTML = Array.from({ length: TOTAL_PARTS }, (_, i) =>
+          `<option value="${i + 1}">Part ${i + 1}</option>`
+        ).join("");
+        return;
+      }
+      partSelect.innerHTML =
+        `<option value="all">All Loaded (${loaded.length})</option>` +
+        loaded.map((n) => `<option value="${n}">Part ${n}</option>`).join("");
+      if (prev && [...partSelect.options].some((o) => o.value === prev)) {
+        partSelect.value = prev;
+      } else {
+        partSelect.value = "all";
+      }
+    }
+
     function getAllVerses() {
-      const parts = (window.GITA_DATA && window.GITA_DATA.parts) || {};
-      const keys = Object.keys(parts).sort((a, b) => Number(a) - Number(b));
+      const parts = getPartsMap();
+      const selectedPart = partSelect.value;
+      const keys = Object.keys(parts)
+        .sort((a, b) => Number(a) - Number(b))
+        .filter((k) => !selectedPart || selectedPart === "all" || String(k) === String(selectedPart));
       const all = keys.flatMap((k) => (Array.isArray(parts[k]) ? parts[k] : []));
       const seen = new Set();
       return all.filter((v) => {
@@ -453,7 +487,7 @@
         const res = await fetch(url);
         if (!res.ok) return "";
         const data = await res.json();
-        const translated = (data?.[0] || []).map(row => row?.[0] || "").join("").trim();
+        const translated = (data?.[0] || []).map((row) => row?.[0] || "").join("").trim();
         if (translated) trCache.set(key, translated);
         return translated;
       } catch {
@@ -495,7 +529,7 @@
 
     function syncDockUI() {
       document.body.dataset.theme = theme;
-      document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("led-active", b.dataset.theme === theme));
+      document.querySelectorAll(".theme-btn").forEach((b) => b.classList.toggle("led-active", b.dataset.theme === theme));
       document.getElementById("verseCountVal").textContent = verseCount;
       document.getElementById("verseStartVal").textContent = verseStart;
       document.getElementById("verseEndVal").textContent = verseEnd;
@@ -514,7 +548,7 @@
 
     function highlightReading(cardEl, selector) {
       if (!cardEl) return;
-      cardEl.querySelectorAll(".reading-line").forEach(el => el.classList.remove("reading-line"));
+      cardEl.querySelectorAll(".reading-line").forEach((el) => el.classList.remove("reading-line"));
       if (selector) {
         const target = cardEl.querySelector(selector);
         if (target) target.classList.add("reading-line");
@@ -573,7 +607,8 @@
       return speakQueue(queue, token, cardEl);
     }
 
-    async function renderGita() {
+    function renderGita() {
+      buildPartOptions();
       const container = document.getElementById("gita-list");
       const chapterVal = document.getElementById("chapterFilter").value;
       const query = document.getElementById("searchInput").value;
@@ -596,11 +631,7 @@
 
       if (activeIndex >= verses.length) activeIndex = 0;
 
-      const activeVerse = verses[activeIndex];
-      let autoSelectedText = "";
-      if (meaningOn && currentLang !== "all" && currentLang !== "sa" && currentLang !== "ml" && currentLang !== "en") {
-        autoSelectedText = await getLangMeaningAsync(activeVerse, currentLang);
-      }
+      const isCustomLang = meaningOn && !["all", "sa", "ml", "en"].includes(currentLang);
 
       container.innerHTML = verses.map((v, idx) => {
         const saHtml = v.sa ? `<p class="sa">${v.sa}</p>` : "";
@@ -617,9 +648,10 @@
             if (plusEnglish && v.en) bodyHtml += `<p class="en">${v.en}</p>`;
           } else if (currentLang === "en") {
             if (v.en) bodyHtml += `<p class="en">${v.en}</p>`;
-          } else {
-            const text = idx === activeIndex ? autoSelectedText : (v.translations?.[currentLang] || v[currentLang] || "");
-            bodyHtml += `<p class="ml">${text || "വിവർത്തനം ലോഡ് ആകുന്നു..."}</p>`;
+          } else if (isCustomLang) {
+            const source = v.en || v.ml || v.sa || "";
+            const cached = v.translations?.[currentLang] || v[currentLang] || trCache.get(`${currentLang}::${source}`) || "";
+            bodyHtml += `<p class="ml" data-tr-idx="${idx}">${cached || (v.ml || v.en || "")}</p>`;
             if (plusEnglish && v.en) bodyHtml += `<p class="en">${v.en}</p>`;
           }
         }
@@ -635,7 +667,16 @@
         `;
       }).join("");
 
-      container.querySelectorAll(".verse").forEach(el => {
+      if (isCustomLang) {
+        const v = verses[activeIndex];
+        getLangMeaningAsync(v, currentLang).then((tr) => {
+          if (!tr) return;
+          const el = container.querySelector(`.verse[data-idx="${activeIndex}"] p[data-tr-idx="${activeIndex}"]`);
+          if (el) el.textContent = tr;
+        });
+      }
+
+      container.querySelectorAll(".verse").forEach((el) => {
         el.addEventListener("click", () => {
           activeIndex = Number(el.dataset.idx) || 0;
           renderGita();
@@ -643,9 +684,9 @@
         });
       });
 
-      const activeEl = container.querySelector(".verse.active");
-      if (activeEl && isPlaying) {
-        activeEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (isPlaying) {
+        const activeEl = container.querySelector(".verse.active");
+        if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       syncDockUI();
     }
@@ -668,7 +709,7 @@
       if (!isPlaying || token !== loopToken) return;
       const verses = getAllVerses();
       if (!verses.length) return stopLoop();
-      await renderGita();
+      renderGita();
       await speakVerse(verses[activeIndex], token);
       if (!isPlaying || token !== loopToken) return;
 
@@ -710,7 +751,8 @@
       }, 800);
     }
 
-    partSelect.innerHTML = Array.from({ length: TOTAL_PARTS }, (_, i) => `<option value="${i + 1}">Part ${i + 1}</option>`).join("");
+    buildPartOptions();
+    partSelect.addEventListener("change", () => { activeIndex = 0; renderGita(); });
     document.getElementById("hideSettingsBtn").addEventListener("click", () => { controlsPanel.classList.remove("open"); syncDockUI(); });
     document.getElementById("showSettingsBtn").addEventListener("click", () => { controlsPanel.classList.add("open"); syncDockUI(); });
     document.getElementById("playBtn").addEventListener("click", () => {
@@ -737,16 +779,37 @@
       syncDockUI();
     });
     langSelect.addEventListener("change", () => setLang(langSelect.value));
-    document.querySelectorAll(".scope-btn").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".scope-btn").forEach((b) => b.addEventListener("click", () => {
       const clicked = b.dataset.scope;
       repeatEnabled = !(repeatEnabled && repeatScope === clicked);
       repeatScope = clicked;
       repeatDone = 0;
       syncDockUI();
     }));
-    document.querySelectorAll(".v-arrow").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".v-arrow").forEach((b) => b.addEventListener("click", () => {
       const d = Number(b.dataset.dir), k = b.dataset.counter;
       if (k === "verseCount") verseCount = Math.min(999, Math.max(1, verseCount + d));
       if (k === "partCount") partCount = Math.min(999, Math.max(1, partCount + d));
       if (k === "verseStart") verseStart = Math.min(999, Math.max(1, verseStart + d));
-      if (k === "verseEnd") verseEnd = Math.min(999, Math.max
+      if (k === "verseEnd") verseEnd = Math.min(999, Math.max(verseStart, verseEnd + d));
+      if (k === "partStart") partStart = Math.min(TOTAL_PARTS, Math.max(1, partStart + d));
+      if (k === "partEnd") partEnd = Math.min(TOTAL_PARTS, Math.max(partStart, partEnd + d));
+      repeatDone = 0;
+      syncDockUI();
+    }));
+    document.getElementById("audioOffBtn").addEventListener("click", () => { endAction = endAction === "audio" ? "none" : "audio"; syncDockUI(); });
+    document.getElementById("closeAppBtn").addEventListener("click", () => { endAction = endAction === "close" ? "none" : "close"; syncDockUI(); });
+    document.getElementById("sleepRestartBtn").addEventListener("click", () => {
+      document.body.classList.remove("sleep-mode");
+      repeatDone = 0; isPlaying = true; ttsOn = true; loopToken++;
+      document.getElementById("playBtn").textContent = "Pause";
+      stepLoop(loopToken);
+    });
+    document.querySelectorAll(".theme-btn").forEach((b) => b.addEventListener("click", () => { theme = b.dataset.theme; syncDockUI(); }));
+    document.getElementById("chapterFilter").addEventListener("change", () => { activeIndex = 0; renderGita(); });
+    document.getElementById("searchInput").addEventListener("input", () => { activeIndex = 0; renderGita(); });
+    document.addEventListener("DOMContentLoaded", renderGita);
+    window.addEventListener("load", renderGita);
+  </script>
+</body>
+</html>
