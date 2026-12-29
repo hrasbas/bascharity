@@ -30,8 +30,7 @@
       background: #080c0a;
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
@@ -46,6 +45,9 @@
       padding: 0 12px;
       direction: ltr;
       flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
     .brand { font-size: 0.88rem; font-weight: 700; color: var(--gold); }
     .brand span { color: var(--text); font-weight: 400; font-size: 0.75rem; opacity: 0.75; }
@@ -64,9 +66,9 @@
       display: grid;
       grid-template-columns: 165px 1fr 165px;
       gap: 10px;
-      padding: 8px 10px calc(var(--controls-h) + 14px);
+      padding: 8px 10px calc(var(--controls-h) + 20px);
       direction: ltr;
-      overflow: hidden;
+      align-items: start;
     }
 
     .ad-slot {
@@ -82,12 +84,15 @@
       color: rgba(247, 244, 234, 0.5);
       font-size: 0.72rem;
       gap: 4px;
+      position: sticky;
+      top: 56px;
+      min-height: 220px;
     }
     .ad-slot strong { color: var(--gold); font-size: 0.76rem; }
 
     @media (max-width: 980px) {
       :root { --controls-h: 164px; }
-      .layout { grid-template-columns: 1fr; padding: 6px 8px calc(var(--controls-h) + 12px); }
+      .layout { grid-template-columns: 1fr; padding: 6px 8px calc(var(--controls-h) + 20px); }
       .ad-slot { display: none; }
     }
 
@@ -95,53 +100,51 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      height: 100%;
-      overflow: hidden;
+      width: 100%;
     }
 
     .stage {
       position: relative;
-      flex: 1;
-      min-height: 130px;
-      overflow: hidden;
+      width: 100%;
+      min-height: 180px;
+      overflow-y: auto;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: radial-gradient(circle at top, var(--bg-1) 0%, var(--bg-2) 100%);
       direction: rtl;
       font-family: 'Amiri Quran', 'Scheherazade New', serif;
+      padding: 12px 14px 16px;
     }
-
-    .stage::before, .stage::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0;
-      height: 14%;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .stage::before { top: 0; background: linear-gradient(to bottom, var(--bg-2), transparent); }
-    .stage::after { bottom: 0; background: linear-gradient(to top, var(--bg-2), transparent); }
 
     .scroll-track {
       position: relative;
       width: 100%;
-      padding: 24% 6% 60%;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
       text-align: justify;
       text-align-last: center;
     }
 
     .surah-title {
       text-align: center;
-      font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+      font-size: clamp(1.3rem, 2.4vw, 2.1rem);
       color: var(--gold);
-      margin-bottom: 0.8rem;
+      margin: 0 0 2px;
+      line-height: 1.3;
+    }
+
+    .bismillah {
+      text-align: center;
+      font-size: clamp(1.15rem, 2vw, 1.7rem);
+      color: rgba(247, 244, 234, 0.9);
+      margin: 0 0 8px;
+      line-height: 1.4;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 6px;
     }
 
     .ayah {
       display: inline;
-      font-size: clamp(1.45rem, 2.7vw, 2.75rem);
-      line-height: 2.3;
+      font-size: clamp(1.35rem, 2.4vw, 2.3rem);
+      line-height: 1.45;
       color: var(--text);
       transition: color 0.25s ease;
       cursor: pointer;
@@ -151,45 +154,35 @@
     .ayah.in-loop {
       text-decoration: underline;
       text-decoration-color: rgba(212, 175, 55, 0.45);
-      text-underline-offset: 9px;
+      text-underline-offset: 6px;
     }
 
     .ayah.active {
       color: var(--active-green) !important;
-      text-shadow: 0 0 16px rgba(74, 222, 128, 0.35);
+      text-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
     }
 
-    /* When Meaning mode is ON, show only the active ayah in the stage */
+    /* When Meaning mode is ON, show only the active ayah without clipping */
     body.meaning-only .ayah:not(.active) {
       display: none !important;
     }
     body.meaning-only .scroll-track {
-      padding: 12px 6% 12px;
-      transform: none !important;
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 100%;
     }
     body.meaning-only .stage {
-      flex: 0 0 auto;
-      max-height: 36vh;
-      min-height: 118px;
-    }
-    body.meaning-only .stage::before,
-    body.meaning-only .stage::after {
-      display: none;
+      min-height: auto;
+      max-height: none;
+      overflow: visible;
     }
 
     .ayah-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.45em;
-      height: 1.45em;
-      margin: 0 0.35rem;
-      padding: 0 0.25rem;
+      min-width: 1.35em;
+      height: 1.35em;
+      margin: 0 0.28rem;
+      padding: 0 0.2rem;
       border: 1.5px solid var(--gold);
       border-radius: 50%;
       font-size: 0.52em;
@@ -197,21 +190,19 @@
       vertical-align: middle;
     }
 
-    /* Meaning panel sits strictly inside center-column above the bottom controls */
+    /* Meaning panel grows naturally so long English & Malayalam meanings are never cut off */
     .meaning-panel {
       display: none;
-      flex: 1;
-      min-height: 120px;
-      max-height: 52vh;
-      overflow-y: auto;
+      width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
       background: rgba(16, 26, 22, 0.98);
       border: 1px solid rgba(212, 175, 55, 0.35);
       direction: ltr;
       text-align: left;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       line-height: 1.6;
+      overflow-y: visible;
     }
     .meaning-panel.show { display: block; }
     .meaning-header {
@@ -234,7 +225,7 @@
       pointer-events: none;
     }
     .meaning-ml { color: var(--text); margin-bottom: 8px; }
-    .meaning-en { color: rgba(247, 244, 234, 0.82); font-size: 0.86rem; }
+    .meaning-en { color: rgba(247, 244, 234, 0.85); font-size: 0.88rem; }
     .meaning-waiting-note {
       color: rgba(212, 175, 55, 0.85);
       font-size: 0.82rem;
@@ -279,8 +270,8 @@
     body.focus-mode .topbar,
     body.focus-mode .ad-slot,
     body.focus-mode .controls { display: none !important; }
-    body.focus-mode .layout { grid-template-columns: 1fr; padding: 0; }
-    body.focus-mode .stage { border-radius: 0; border: none; max-height: none; flex: 1; }
+    body.focus-mode .layout { grid-template-columns: 1fr; padding: 8px; }
+    body.focus-mode .stage { border-radius: 12px; }
   </style>
 </head>
 <body data-theme="emerald">
@@ -299,6 +290,7 @@
       <section class="stage" id="stage">
         <div class="scroll-track" id="track">
           <div class="surah-title" id="surahTitle">سُورَةُ الْفَاتِحَة</div>
+          <div class="bismillah" id="bismillahLine" style="display:none;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
           <div id="versesContainer"></div>
         </div>
       </section>
@@ -364,15 +356,16 @@
     </div>
   </div>
 
-  <audio id="audioPlayer"></audio>
+  <audio id="audioPlayer" preload="auto"></audio>
 
   <script>
     const THEMES = ["emerald", "dark", "gold", "blue"];
     const THEME_LABELS = { emerald: "Emerald", dark: "Dark", gold: "Gold", blue: "Blue" };
+    const BISMILLAH_REGEX = /^بِسْمِ\s+ٱ?للَّ?هِ\s+ٱ?لرَّحْمَ[ٰـ]?نِ\s+ٱ?لرَّحِيمِ\s*/;
 
     const stage = document.getElementById("stage");
-    const track = document.getElementById("track");
     const surahTitle = document.getElementById("surahTitle");
+    const bismillahLine = document.getElementById("bismillahLine");
     const container = document.getElementById("versesContainer");
     const surahSelect = document.getElementById("surahSelect");
     const reciterSelect = document.getElementById("reciterSelect");
@@ -410,6 +403,14 @@
     let themeIdx = 0;
     let meaningTimer = null;
 
+    function resetAudio() {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.removeAttribute("src");
+      audio.load();
+      playBtn.textContent = "Play";
+    }
+
     async function loadSurahs() {
       const res = await fetch("https://api.alquran.cloud/v1/surah");
       const json = await res.json();
@@ -431,9 +432,9 @@
     }
 
     async function loadSurah(num, reciter) {
-      audio.pause();
+      resetAudio();
       clearTimeout(meaningTimer);
-      playBtn.textContent = "Play";
+      currentIndex = 0;
       container.innerHTML = `<div style="text-align:center;color:var(--gold);padding:2rem;">Loading...</div>`;
 
       const [audioRes, mlRes, enRes] = await Promise.all([
@@ -443,12 +444,15 @@
       ]);
 
       const audioJson = await audioRes.json();
+      const surahNum = Number(num);
       ayahs = audioJson.data.ayahs;
 
       mlTrans = mlRes && mlRes.ok ? (await mlRes.json()).data.ayahs.map(a => a.text) : [];
       enTrans = enRes && enRes.ok ? (await enRes.json()).data.ayahs.map(a => a.text) : [];
 
       surahTitle.textContent = audioJson.data.name;
+      // Show separate Bismillah header for all surahs except Al-Fatihah (1) and At-Tawbah (9)
+      bismillahLine.style.display = (surahNum !== 1 && surahNum !== 9) ? "block" : "none";
       container.innerHTML = "";
 
       const pages = [...new Set(ayahs.map(a => a.page))];
@@ -460,10 +464,16 @@
       rangeEndEl.value = pages[0];
 
       ayahs.forEach((a, i) => {
+        let verseText = a.text || "";
+        // Separate Bismillah from first ayah text so it doesn't run straight into Alif-Lam-Meem etc.
+        if (i === 0 && surahNum !== 1 && surahNum !== 9) {
+          verseText = verseText.replace(BISMILLAH_REGEX, "").trim();
+        }
+
         const span = document.createElement("span");
         span.className = "ayah";
         span.id = `ayah-${i}`;
-        span.textContent = a.text + " ";
+        span.textContent = verseText + " ";
 
         const badge = document.createElement("span");
         badge.className = "ayah-num";
@@ -479,6 +489,7 @@
 
       clearLoopState(false);
       highlight(0, false);
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function updateLoopLabels() {
@@ -567,8 +578,7 @@
       if (el) {
         el.classList.add("active");
         if (!document.body.classList.contains("meaning-only")) {
-          const targetY = el.offsetTop - stage.clientHeight * 0.35;
-          track.style.transform = `translateY(${-Math.max(0, targetY)}px)`;
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       }
       renderMeaning(index, useDelay);
@@ -579,6 +589,7 @@
       if (!ayahs[index]) return;
       highlight(index, true);
       audio.src = ayahs[index].audio;
+      audio.currentTime = 0;
       audio.play().catch(() => {});
       playBtn.textContent = "Pause";
     }
