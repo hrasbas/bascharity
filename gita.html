@@ -22,7 +22,7 @@
 
     body {
       margin: 0;
-      padding: 12px 12px 260px;
+      padding: 12px 12px 275px;
       background: #0f0f0f;
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
@@ -145,6 +145,24 @@
       text-overflow: ellipsis;
     }
 
+    .lang-search-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .lang-search-row input {
+      flex: 1;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-color: rgba(56, 189, 248, 0.45);
+      cursor: text;
+    }
+    .lang-search-clear {
+      padding: 4px 8px;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
     .led-active { color: var(--active-blue) !important; border-color: var(--active-blue) !important; }
     button.primary { background: var(--gold); color: #111; border: none; font-weight: 700; }
 
@@ -248,34 +266,15 @@
         <button type="button" id="restartBtn">Restart</button>
       </div>
 
+      <div class="lang-search-row">
+        <input id="langSearchInput" type="search" placeholder="ഭാഷ തിരയൂ (A–Z ലിസ്റ്റ് ഫിൽട്ടർ ചെയ്യാൻ)..." autocomplete="off" />
+        <button type="button" class="lang-search-clear" id="langSearchClearBtn">Clear</button>
+      </div>
+
       <div class="row-meaning">
         <button type="button" id="ttsBtn">Meaning Read</button>
         <button type="button" id="meaningBtn" class="led-active">Meaning</button>
-        <select id="langSelect" aria-label="Language">
-          <option value="all">All Languages</option>
-          <option value="en">English</option>
-          <option value="hi">Hindi (हिन्दी)</option>
-          <option value="es">Spanish (Español)</option>
-          <option value="fr">French (Français)</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="bn">Bengali (বাংলা)</option>
-          <option value="pt">Portuguese (Português)</option>
-          <option value="ru">Russian (Русский)</option>
-          <option value="ja">Japanese (日本語)</option>
-          <option value="de">German (Deutsch)</option>
-          <option value="ko">Korean (한국어)</option>
-          <option value="zh">Chinese (中文)</option>
-          <option value="ml">Malayalam (മലയാളം)</option>
-          <option value="ta">Tamil (தமிழ்)</option>
-          <option value="te">Telugu (తెలుగు)</option>
-          <option value="kn">Kannada (ಕನ್ನಡ)</option>
-          <option value="mr">Marathi (मराठी)</option>
-          <option value="gu">Gujarati (ગુજરાતી)</option>
-          <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
-          <option value="or">Odia (ଓଡ଼ିଆ)</option>
-          <option value="ur">Urdu (اردو)</option>
-          <option value="sa">Sanskrit (संस्कृतम्)</option>
-        </select>
+        <select id="langSelect" aria-label="Language"></select>
         <button type="button" id="plusEnglishBtn">+ English</button>
       </div>
 
@@ -414,6 +413,16 @@
     const collapsedBar = document.getElementById("collapsedBar");
     const partSelect = document.getElementById("partSelect");
     const langSelect = document.getElementById("langSelect");
+    const langSearchInput = document.getElementById("langSearchInput");
+
+    const WORLD_LANG_CODES = [
+      "af","am","ar","az","be","bg","bn","bs","ca","ceb","co","cs","cy","da","de","el","en","eo",
+      "es","et","eu","fa","fi","fr","fy","ga","gd","gl","gu","ha","haw","he","hi","hmn","hr","ht",
+      "hu","hy","id","ig","is","it","ja","jv","ka","kk","km","kn","ko","ku","ky","la","lb","lo",
+      "lt","lv","mg","mi","mk","ml","mn","mr","ms","mt","my","ne","nl","no","ny","or","pa","pl",
+      "ps","pt","ro","ru","rw","sa","sd","si","sk","sl","sm","sn","so","sq","sr","st","su","sv",
+      "sw","ta","te","tg","th","tk","tl","tr","tt","ug","uk","ur","uz","vi","xh","yi","yo","zh","zu"
+    ];
 
     const TTS_LANG_MAP = {
       ml: "ml-IN", en: "en-US", sa: "hi-IN", hi: "hi-IN", ta: "ta-IN",
@@ -422,6 +431,44 @@
       de: "de-DE", es: "es-ES", pt: "pt-PT", ru: "ru-RU", ja: "ja-JP",
       ko: "ko-KR", zh: "zh-CN"
     };
+
+    function getSortedWorldLanguages() {
+      let dn = null;
+      try { dn = new Intl.DisplayNames(["en"], { type: "language" }); } catch {}
+      const list = WORLD_LANG_CODES.map((code) => {
+        const name = (dn && dn.of(code)) || code.toUpperCase();
+        return { code, name };
+      });
+      list.sort((a, b) => a.name.localeCompare(b.name, "en"));
+      return list;
+    }
+
+    const ALL_WORLD_LANGS = getSortedWorldLanguages();
+
+    function populateLanguageDropdown(filterText = "") {
+      const q = String(filterText || "").trim().toLowerCase();
+      const filtered = q
+        ? ALL_WORLD_LANGS.filter((l) => l.name.toLowerCase().includes(q) || l.code.toLowerCase().includes(q))
+        : ALL_WORLD_LANGS;
+
+      const options = [
+        `<option value="all">All Languages (എല്ലാം)</option>`,
+        ...filtered.map((l) => `<option value="${l.code}">${l.name} (${l.code})</option>`)
+      ];
+
+      if (currentLang !== "all" && !filtered.some((l) => l.code === currentLang)) {
+        const cur = ALL_WORLD_LANGS.find((l) => l.code === currentLang);
+        if (cur) options.splice(1, 0, `<option value="${cur.code}">${cur.name} (${cur.code})</option>`);
+      }
+
+      langSelect.innerHTML = options.join("");
+      langSelect.value = currentLang;
+    }
+
+    function getTtsLangCode(lang) {
+      if (TTS_LANG_MAP[lang]) return TTS_LANG_MAP[lang];
+      return `${lang}-${String(lang).toUpperCase()}`;
+    }
 
     function normalizeText(str) {
       return String(str || "")
@@ -523,7 +570,7 @@
 
     function setLang(lang) {
       currentLang = lang;
-      langSelect.value = lang;
+      populateLanguageDropdown(langSearchInput.value);
       renderGita();
     }
 
@@ -596,7 +643,7 @@
         } else {
           const selectedText = await getLangMeaningAsync(v, currentLang);
           if (selectedText) {
-            queue.push({ text: selectedText, lang: TTS_LANG_MAP[currentLang] || "en-US", selector: ".ml" });
+            queue.push({ text: selectedText, lang: getTtsLangCode(currentLang), selector: ".ml" });
           }
           if (plusEnglish && currentLang !== "en" && v.en) {
             queue.push({ text: v.en, lang: "en-US", selector: ".en" });
@@ -751,7 +798,13 @@
       }, 800);
     }
 
+    populateLanguageDropdown("");
     buildPartOptions();
+    langSearchInput.addEventListener("input", () => populateLanguageDropdown(langSearchInput.value));
+    document.getElementById("langSearchClearBtn").addEventListener("click", () => {
+      langSearchInput.value = "";
+      populateLanguageDropdown("");
+    });
     partSelect.addEventListener("change", () => { activeIndex = 0; renderGita(); });
     document.getElementById("hideSettingsBtn").addEventListener("click", () => { controlsPanel.classList.remove("open"); syncDockUI(); });
     document.getElementById("showSettingsBtn").addEventListener("click", () => { controlsPanel.classList.add("open"); syncDockUI(); });
