@@ -13,16 +13,17 @@
       --bg-2: #09120f;
       --card: #121c18;
       --gold: #d4af37;
-      --active-green: #4ade80;
+      --active-blue: #38bdf8;
       --text: #f7f4ea;
-      --dim: rgba(247, 244, 234, 0.34);
+      --dim: rgba(247, 244, 234, 0.36);
+      --arrow-color: rgba(247, 244, 234, 0.72);
       --border: rgba(212, 175, 55, 0.24);
-      --controls-h: 112px;
+      --line-gap: 1.75;
     }
 
-    body[data-theme="dark"] { --bg-1: #171717; --bg-2: #0b0b0b; --card: #141414; --active-green: #6ee7b7; }
-    body[data-theme="gold"] { --bg-1: #231b0b; --bg-2: #0e0c08; --card: #19150d; --active-green: #fde047; }
-    body[data-theme="blue"] { --bg-1: #0d1d31; --bg-2: #070d16; --card: #101926; --active-green: #38bdf8; }
+    body[data-theme="dark"] { --bg-1: #171717; --bg-2: #0b0b0b; --card: #141414; }
+    body[data-theme="gold"] { --bg-1: #231b0b; --bg-2: #0e0c08; --card: #19150d; }
+    body[data-theme="blue"] { --bg-1: #0d1d31; --bg-2: #070d16; --card: #101926; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -35,6 +36,25 @@
       flex-direction: column;
     }
 
+    body.sleep-mode .layout,
+    body.sleep-mode .topbar,
+    body.sleep-mode .controls {
+      display: none !important;
+    }
+    body.sleep-mode {
+      background: #000;
+      align-items: center;
+      justify-content: center;
+    }
+    .sleep-overlay {
+      display: none;
+      color: rgba(247, 244, 234, 0.55);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 24px;
+    }
+    body.sleep-mode .sleep-overlay { display: block; }
+
     .topbar {
       height: 46px;
       background: #101613;
@@ -44,7 +64,6 @@
       justify-content: space-between;
       padding: 0 12px;
       direction: ltr;
-      flex-shrink: 0;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -53,9 +72,9 @@
     .brand span { color: var(--text); font-weight: 400; font-size: 0.75rem; opacity: 0.75; }
     .meta-pill {
       font-size: 0.72rem;
-      color: var(--active-green);
-      background: rgba(74, 222, 128, 0.1);
-      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: var(--active-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 3px 8px;
       border-radius: 999px;
       white-space: nowrap;
@@ -66,7 +85,7 @@
       display: grid;
       grid-template-columns: 165px 1fr 165px;
       gap: 10px;
-      padding: 8px 10px calc(var(--controls-h) + 20px);
+      padding: 10px 10px 110px;
       direction: ltr;
       align-items: start;
     }
@@ -91,89 +110,69 @@
     .ad-slot strong { color: var(--gold); font-size: 0.76rem; }
 
     @media (max-width: 980px) {
-      :root { --controls-h: 164px; }
-      .layout { grid-template-columns: 1fr; padding: 6px 8px calc(var(--controls-h) + 20px); }
+      .layout { grid-template-columns: 1fr; padding: 8px 8px 130px; }
       .ad-slot { display: none; }
     }
 
     .center-column {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
     }
 
     .stage {
-      position: relative;
       width: 100%;
-      min-height: 180px;
+      max-height: 62vh;
       overflow-y: auto;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: radial-gradient(circle at top, var(--bg-1) 0%, var(--bg-2) 100%);
       direction: rtl;
       font-family: 'Amiri Quran', 'Scheherazade New', serif;
-      padding: 12px 14px 16px;
-    }
-
-    .scroll-track {
-      position: relative;
-      width: 100%;
-      text-align: justify;
-      text-align-last: center;
+      padding: 14px 16px 20px;
     }
 
     .surah-title {
       text-align: center;
-      font-size: clamp(1.3rem, 2.4vw, 2.1rem);
+      font-size: clamp(1.35rem, 2.5vw, 2.15rem);
       color: var(--gold);
-      margin: 0 0 2px;
-      line-height: 1.3;
+      margin: 14px 0 calc(var(--line-gap) * 10px);
+      line-height: var(--line-gap);
     }
 
     .bismillah {
       text-align: center;
       font-size: clamp(1.15rem, 2vw, 1.7rem);
-      color: rgba(247, 244, 234, 0.9);
-      margin: 0 0 8px;
-      line-height: 1.4;
+      color: var(--text);
+      margin: 0 0 calc(var(--line-gap) * 10px);
+      padding-bottom: 8px;
       border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-      padding-bottom: 6px;
+      line-height: var(--line-gap);
     }
 
     .ayah {
       display: inline;
       font-size: clamp(1.35rem, 2.4vw, 2.3rem);
-      line-height: 1.45;
+      line-height: var(--line-gap);
       color: var(--text);
-      transition: color 0.25s ease;
       cursor: pointer;
     }
     body.dim-mode .ayah { color: var(--dim); }
 
     .ayah.in-loop {
       text-decoration: underline;
-      text-decoration-color: rgba(212, 175, 55, 0.45);
+      text-decoration-color: rgba(56, 189, 248, 0.5);
       text-underline-offset: 6px;
     }
 
     .ayah.active {
-      color: var(--active-green) !important;
-      text-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
+      color: var(--active-blue) !important;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
     }
 
-    /* When Meaning mode is ON, show only the active ayah without clipping */
-    body.meaning-only .ayah:not(.active) {
-      display: none !important;
-    }
-    body.meaning-only .scroll-track {
-      text-align: center;
-    }
-    body.meaning-only .stage {
-      min-height: auto;
-      max-height: none;
-      overflow: visible;
-    }
+    body.meaning-only .ayah:not(.active) { display: none !important; }
+    body.meaning-only .stage { max-height: none; overflow: visible; }
 
     .ayah-num {
       display: inline-flex;
@@ -190,10 +189,11 @@
       vertical-align: middle;
     }
 
-    /* Meaning panel grows naturally so long English & Malayalam meanings are never cut off */
     .meaning-panel {
       display: none;
       width: 100%;
+      max-height: 260px;
+      overflow-y: auto;
       padding: 12px 14px;
       border-radius: 12px;
       background: rgba(16, 26, 22, 0.98);
@@ -201,83 +201,187 @@
       direction: ltr;
       text-align: left;
       font-size: 0.95rem;
-      line-height: 1.6;
-      overflow-y: visible;
+      line-height: 1.65;
     }
     .meaning-panel.show { display: block; }
     .meaning-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: var(--gold);
       font-size: 0.78rem;
       font-weight: 700;
     }
-    .meaning-body {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    .meaning-body.waiting {
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-    }
-    .meaning-ml { color: var(--text); margin-bottom: 8px; }
+    .meaning-ml { color: var(--text); margin-bottom: 6px; }
     .meaning-en { color: rgba(247, 244, 234, 0.85); font-size: 0.88rem; }
-    .meaning-waiting-note {
-      color: rgba(212, 175, 55, 0.85);
-      font-size: 0.82rem;
-      font-style: italic;
-      margin-top: 4px;
-    }
 
-    .controls {
+    /* Bottom centered settings dock */
+    .dock-wrap {
       position: fixed;
-      bottom: 6px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 30;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      align-items: center;
+      gap: 6px;
+      width: min(97vw, 980px);
+      direction: ltr;
+    }
+
+    .settings-toggle-btn {
+      background: #141e19;
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .settings-toggle-btn.is-open {
+      color: var(--active-blue);
+      border-color: var(--active-blue);
+    }
+
+    .controls {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
       background: rgba(12, 18, 15, 0.98);
       border: 1px solid rgba(212, 175, 55, 0.4);
-      padding: 7px 9px;
+      padding: 9px 10px;
       border-radius: 14px;
       font-size: 11px;
-      direction: ltr;
-      width: min(97vw, 980px);
     }
-    .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; }
+    .controls.open { display: flex; }
 
-    select, input[type="number"], button {
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    select, button {
       background: #1a241f;
       color: var(--text);
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      border: 1px solid rgba(247, 244, 234, 0.25);
       border-radius: 7px;
-      padding: 4px 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Active text LED state (bright blue) */
+    button.led-active,
+    .scope-btn.led-active,
+    .auto-btn.led-active {
+      color: var(--active-blue) !important;
+      border-color: var(--active-blue) !important;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+    }
+
+    /* Counter blocks: Ayah -> Page -> Surah */
+    .repeat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    @media (max-width: 680px) {
+      .repeat-grid { grid-template-columns: 1fr; }
+    }
+
+    .scope-card {
+      background: #141d19;
+      border: 1px solid rgba(247, 244, 234, 0.16);
+      border-radius: 9px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .scope-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 11px;
+      padding: 3px 4px;
+    }
+
+    .counter-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Arrows stay plain white/grey triangle, never glowing blue */
+    .arrow-btn {
+      background: transparent;
+      border: 1px solid rgba(247, 244, 234, 0.22);
+      color: var(--arrow-color) !important;
+      text-shadow: none !important;
+      padding: 2px 6px;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .val-badge {
+      min-width: 28px;
+      text-align: center;
+      color: var(--text);
+      font-weight: 700;
       font-size: 11px;
     }
-    input[type="number"] { width: 54px; }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--gold); color: #111; border: none; padding: 5px 11px; border-radius: 999px; }
-    button.active-toggle { background: var(--active-green); color: #09120f; border: none; }
-    button.danger { background: #3b1717; color: #fecaca; border-color: rgba(248, 113, 113, 0.5); }
-    label { display: inline-flex; align-items: center; gap: 3px; color: rgba(247,244,234,0.8); }
+    .val-badge.selected-val {
+      color: var(--active-blue);
+    }
+
+    .sep-txt {
+      color: rgba(247, 244, 234, 0.55);
+      font-size: 10px;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(247, 244, 234, 0.85);
+    }
 
     body.focus-mode .topbar,
     body.focus-mode .ad-slot,
-    body.focus-mode .controls { display: none !important; }
+    body.focus-mode .dock-wrap { display: none !important; }
     body.focus-mode .layout { grid-template-columns: 1fr; padding: 8px; }
-    body.focus-mode .stage { border-radius: 12px; }
+    body.focus-mode .stage { max-height: none; }
   </style>
 </head>
 <body data-theme="emerald">
+  <div class="sleep-overlay" id="sleepOverlay">
+    Auto-Close / Sleep Mode active. Tap anywhere to restore.
+  </div>
+
   <header class="topbar">
     <div class="brand">BAS CHARITY QURAN <span>| Hifz & Audio</span></div>
-    <div class="meta-pill" id="statusPill">Loop: Off • Page 1</div>
+    <div class="meta-pill" id="statusPill">Repeat: Off • Page 1</div>
   </header>
 
   <main class="layout">
@@ -288,7 +392,7 @@
 
     <div class="center-column">
       <section class="stage" id="stage">
-        <div class="scroll-track" id="track">
+        <div id="track">
           <div class="surah-title" id="surahTitle">سُورَةُ الْفَاتِحَة</div>
           <div class="bismillah" id="bismillahLine" style="display:none;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
           <div id="versesContainer"></div>
@@ -298,13 +402,10 @@
       <section class="meaning-panel" id="meaningPanel">
         <div class="meaning-header">
           <span id="meaningTitle">Ayah 1 Meaning</span>
-          <span id="loopBadge">Loop: Off</span>
+          <span id="repeatBadge">Repeat: Off</span>
         </div>
-        <div class="meaning-waiting-note" id="meaningWaitingNote" style="display:none;">Meaning will appear shortly...</div>
-        <div class="meaning-body" id="meaningBody">
-          <div class="meaning-ml" id="meaningMl"></div>
-          <div class="meaning-en" id="meaningEn"></div>
-        </div>
+        <div class="meaning-ml" id="meaningMl"></div>
+        <div class="meaning-en" id="meaningEn"></div>
       </section>
     </div>
 
@@ -314,102 +415,337 @@
     </aside>
   </main>
 
-  <div class="controls" id="controlsBar">
-    <div class="row">
-      <select id="surahSelect"></select>
-      <select id="reciterSelect"></select>
-      <button id="playBtn" class="primary">Play</button>
-      <button id="restartBtn">Restart</button>
-      <button id="themeBtn">Theme: Emerald</button>
-      <button id="dimBtn">Dim Mode</button>
-      <select id="langSelect" title="Meaning Language">
-        <option value="both">ML + EN</option>
-        <option value="ml">Malayalam</option>
-        <option value="en">English</option>
-      </select>
-      <label>Delay:
-        <select id="meaningDelaySelect" title="Gap before meaning appears">
-          <option value="0">Instant</option>
-          <option value="2000">2s</option>
-          <option value="3000" selected>3s</option>
-          <option value="5000">5s</option>
+  <div class="dock-wrap">
+    <div class="controls" id="controlsBar">
+      <div class="row">
+        <select id="surahSelect"></select>
+        <select id="reciterSelect"></select>
+        <button id="playBtn" class="primary">Play</button>
+        <button id="restartBtn">Restart</button>
+        <button id="meaningBtn">Meaning</button>
+        <button id="ttsBtn">Meaning Read</button>
+        <select id="langSelect" title="Meaning Language">
+          <option value="both">ML + EN</option>
+          <option value="ml">Malayalam</option>
+          <option value="en">English</option>
         </select>
-      </label>
-      <button id="meaningBtn">Meaning</button>
-      <button id="focusBtn">Hide</button>
+        <label>ML→EN:
+          <button id="bothTtsBtn">Off</button>
+        </label>
+        <button id="dimBtn">Dim</button>
+        <button id="themeBtn">Emerald</button>
+        <button id="focusBtn">Hide</button>
+      </div>
+
+      <div class="row">
+        <button id="repeatToggleBtn">Repeat</button>
+        <label>Count:
+          <button class="arrow-btn" id="repDec">◀</button>
+          <span class="val-badge selected-val" id="repCountVal">1</span>
+          <button class="arrow-btn" id="repInc">▶</button>
+        </label>
+        <button class="auto-btn" id="audioOffBtn">Audio Off</button>
+        <button class="auto-btn" id="closeAppBtn">Close</button>
+      </div>
+
+      <!-- Order: Ayah -> Page -> Surah -->
+      <div class="repeat-grid">
+        <div class="scope-card">
+          <button class="scope-btn" data-scope="ayah" id="scopeAyahBtn">Ayah</button>
+          <div class="counter-line">
+            <button class="arrow-btn" data-target="ayahStart" data-dir="-1">◀</button>
+            <span class="val-badge selected-val" id="ayahStartVal">1</span>
+            <button class="arrow-btn" data-target="ayahStart" data-dir="1">▶</button>
+            <span class="sep-txt">to</span>
+            <button class="arrow-btn" data-target="ayahEnd" data-dir="-1">◀</button>
+            <span class="val-badge selected-val" id="ayahEndVal">1</span>
+            <button class="arrow-btn" data-target="ayahEnd" data-dir="1">▶</button>
+          </div>
+        </div>
+
+        <div class="scope-card">
+          <button class="scope-btn" data-scope="page" id="scopePageBtn">Page</button>
+          <div class="counter-line">
+            <button class="arrow-btn" data-target="pageStart" data-dir="-1">◀</button>
+            <span class="val-badge selected-val" id="pageStartVal">1</span>
+            <button class="arrow-btn" data-target="pageStart" data-dir="1">▶</button>
+            <span class="sep-txt">to</span>
+            <button class="arrow-btn" data-target="pageEnd" data-dir="-1">◀</button>
+            <span class="val-badge selected-val" id="pageEndVal">1</span>
+            <button class="arrow-btn" data-target="pageEnd" data-dir="1">▶</button>
+          </div>
+        </div>
+
+        <div class="scope-card">
+          <button class="scope-btn" data-scope="surah" id="scopeSurahBtn">Surah</button>
+          <div class="counter-line">
+            <button class="arrow-btn" id="surahDec">◀</button>
+            <span class="val-badge selected-val" id="surahVal">1</span>
+            <button class="arrow-btn" id="surahInc">▶</button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="row">
-      <label>Loop:
-        <select id="loopMode">
-          <option value="none">Off</option>
-          <option value="surah">Full Surah</option>
-          <option value="page">Page Range</option>
-          <option value="ayah">Ayah Range</option>
-        </select>
-      </label>
-      <label>From <input type="number" id="rangeStart" min="1" value="1"></label>
-      <label>To <input type="number" id="rangeEnd" min="1" value="7"></label>
-      <label>Repeat <input type="number" id="ayahRepeat" min="1" max="20" value="1"></label>
-      <button id="applyLoopBtn">Apply Loop</button>
-      <button id="clearLoopBtn" class="danger">Clear Loop</button>
-    </div>
+    <button class="settings-toggle-btn" id="settingsToggleBtn">Settings</button>
   </div>
 
   <audio id="audioPlayer" preload="auto"></audio>
 
   <script>
     const THEMES = ["emerald", "dark", "gold", "blue"];
-    const THEME_LABELS = { emerald: "Emerald", dark: "Dark", gold: "Gold", blue: "Blue" };
     const BISMILLAH_REGEX = /^بِسْمِ\s+ٱ?للَّ?هِ\s+ٱ?لرَّحْمَ[ٰـ]?نِ\s+ٱ?لرَّحِيمِ\s*/;
 
     const stage = document.getElementById("stage");
+    const meaningPanel = document.getElementById("meaningPanel");
     const surahTitle = document.getElementById("surahTitle");
     const bismillahLine = document.getElementById("bismillahLine");
     const container = document.getElementById("versesContainer");
     const surahSelect = document.getElementById("surahSelect");
     const reciterSelect = document.getElementById("reciterSelect");
     const langSelect = document.getElementById("langSelect");
-    const meaningDelaySelect = document.getElementById("meaningDelaySelect");
     const playBtn = document.getElementById("playBtn");
     const restartBtn = document.getElementById("restartBtn");
-    const themeBtn = document.getElementById("themeBtn");
-    const dimBtn = document.getElementById("dimBtn");
     const meaningBtn = document.getElementById("meaningBtn");
+    const ttsBtn = document.getElementById("ttsBtn");
+    const bothTtsBtn = document.getElementById("bothTtsBtn");
+    const dimBtn = document.getElementById("dimBtn");
+    const themeBtn = document.getElementById("themeBtn");
     const focusBtn = document.getElementById("focusBtn");
-    const loopModeEl = document.getElementById("loopMode");
-    const rangeStartEl = document.getElementById("rangeStart");
-    const rangeEndEl = document.getElementById("rangeEnd");
-    const ayahRepeatEl = document.getElementById("ayahRepeat");
-    const applyLoopBtn = document.getElementById("applyLoopBtn");
-    const clearLoopBtn = document.getElementById("clearLoopBtn");
+    const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+    const controlsBar = document.getElementById("controlsBar");
+    const repeatToggleBtn = document.getElementById("repeatToggleBtn");
+    const audioOffBtn = document.getElementById("audioOffBtn");
+    const closeAppBtn = document.getElementById("closeAppBtn");
     const statusPill = document.getElementById("statusPill");
-    const loopBadge = document.getElementById("loopBadge");
-    const meaningPanel = document.getElementById("meaningPanel");
+    const repeatBadge = document.getElementById("repeatBadge");
     const meaningTitle = document.getElementById("meaningTitle");
-    const meaningBody = document.getElementById("meaningBody");
-    const meaningWaitingNote = document.getElementById("meaningWaitingNote");
     const meaningMl = document.getElementById("meaningMl");
     const meaningEn = document.getElementById("meaningEn");
     const audio = document.getElementById("audioPlayer");
+
+    const repCountVal = document.getElementById("repCountVal");
+    const ayahStartVal = document.getElementById("ayahStartVal");
+    const ayahEndVal = document.getElementById("ayahEndVal");
+    const pageStartVal = document.getElementById("pageStartVal");
+    const pageEndVal = document.getElementById("pageEndVal");
+    const surahVal = document.getElementById("surahVal");
 
     let ayahs = [];
     let mlTrans = [];
     let enTrans = [];
     let currentIndex = 0;
-    let repeatCountLeft = 0;
-    let loopIndices = [];
-    let loopIteration = 0;
     let themeIdx = 0;
-    let meaningTimer = null;
+
+    let repeatEnabled = false;
+    let repeatTargetCount = 1;
+    let repeatCompleted = 0;
+    let repeatScope = "ayah"; // "ayah" | "page" | "surah"
+    let loopIndices = [];
+
+    let ayahStart = 1, ayahEnd = 1, maxAyah = 7;
+    let pageStart = 1, pageEnd = 1, minPage = 1, maxPage = 1;
+    let surahNum = 1;
+
+    let meaningOn = false;
+    let ttsOn = false;
+    let allowBothTts = false;
+    let endAction = "none"; // "none" | "audio" | "close"
+    let userManualScrolling = false;
+    let manualScrollTimer = null;
+
+    function stopTts() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
 
     function resetAudio() {
+      stopTts();
       audio.pause();
       audio.currentTime = 0;
       audio.removeAttribute("src");
       audio.load();
       playBtn.textContent = "Play";
     }
+
+    function autoScrollElement(el) {
+      if (!el || userManualScrolling) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    stage.addEventListener("touchstart", () => {
+      userManualScrolling = true;
+      clearTimeout(manualScrollTimer);
+    }, { passive: true });
+    stage.addEventListener("wheel", () => {
+      userManualScrolling = true;
+      clearTimeout(manualScrollTimer);
+    }, { passive: true });
+    stage.addEventListener("scroll", () => {
+      clearTimeout(manualScrollTimer);
+      manualScrollTimer = setTimeout(() => { userManualScrolling = false; }, 3500);
+    });
+
+    function syncBadges() {
+      repCountVal.textContent = repeatTargetCount;
+      ayahStartVal.textContent = ayahStart;
+      ayahEndVal.textContent = ayahEnd;
+      pageStartVal.textContent = pageStart;
+      pageEndVal.textContent = pageEnd;
+      surahVal.textContent = surahNum;
+
+      repeatToggleBtn.classList.toggle("led-active", repeatEnabled);
+      meaningBtn.classList.toggle("led-active", meaningOn);
+      ttsBtn.classList.toggle("led-active", ttsOn);
+      bothTtsBtn.classList.toggle("led-active", allowBothTts);
+      bothTtsBtn.textContent = allowBothTts ? "ML→EN" : "Off";
+
+      document.getElementById("scopeAyahBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "ayah");
+      document.getElementById("scopePageBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "page");
+      document.getElementById("scopeSurahBtn").classList.toggle("led-active", repeatEnabled && repeatScope === "surah");
+
+      audioOffBtn.classList.toggle("led-active", endAction === "audio");
+      closeAppBtn.classList.toggle("led-active", endAction === "close");
+
+      const page = ayahs[currentIndex]?.page || pageStart;
+      const lbl = repeatEnabled
+        ? `Repeat ${repeatScope.toUpperCase()} (${repeatCompleted + 1}/${repeatTargetCount}) • P.${page}`
+        : `Repeat: Off • P.${page}`;
+      statusPill.textContent = lbl;
+      repeatBadge.textContent = lbl;
+    }
+
+    function computeLoopIndices() {
+      if (!ayahs.length) return;
+      if (repeatScope === "ayah") {
+        const minA = Math.min(ayahStart, ayahEnd);
+        const maxA = Math.max(ayahStart, ayahEnd);
+        loopIndices = ayahs
+          .map((a, i) => (a.numberInSurah >= minA && a.numberInSurah <= maxA ? i : -1))
+          .filter(i => i >= 0);
+      } else if (repeatScope === "page") {
+        const minP = Math.min(pageStart, pageEnd);
+        const maxP = Math.max(pageStart, pageEnd);
+        loopIndices = ayahs
+          .map((a, i) => (a.page >= minP && a.page <= maxP ? i : -1))
+          .filter(i => i >= 0);
+      } else {
+        loopIndices = ayahs.map((_, i) => i);
+      }
+      if (!loopIndices.length) loopIndices = [0];
+
+      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("in-loop"));
+      if (repeatEnabled && repeatScope !== "surah") {
+        loopIndices.forEach(i => document.getElementById(`ayah-${i}`)?.classList.add("in-loop"));
+      }
+    }
+
+    function speakText(text, langCode) {
+      return new Promise(resolve => {
+        if (!("speechSynthesis" in window) || !text) return resolve();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        const voices = window.speechSynthesis.getVoices();
+        const match = voices.find(v => v.lang.toLowerCase().startsWith(langCode.split("-")[0]));
+        if (match) utter.voice = match;
+        utter.onend = resolve;
+        utter.onerror = resolve;
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    async function speakMeaningIfEnabled(index) {
+      if (!ttsOn || !meaningOn) return;
+      const lang = langSelect.value;
+      const ml = mlTrans[index] || "";
+      const en = enTrans[index] || "";
+      stopTts();
+
+      if (lang === "ml") {
+        await speakText(ml, "ml-IN");
+      } else if (lang === "en") {
+        await speakText(en, "en-US");
+      } else if (lang === "both" && allowBothTts) {
+        await speakText(ml, "ml-IN");
+        await speakText(en, "en-US");
+      }
+    }
+
+    function renderMeaning(index) {
+      const a = ayahs[index];
+      const lang = langSelect.value;
+      meaningTitle.textContent = `Ayah ${a?.numberInSurah || index + 1} • Page ${a?.page || 1}`;
+      meaningMl.style.display = (lang === "ml" || lang === "both") ? "block" : "none";
+      meaningEn.style.display = (lang === "en" || lang === "both") ? "block" : "none";
+      meaningMl.textContent = mlTrans[index] || "Malayalam meaning not available.";
+      meaningEn.textContent = enTrans[index] || "English meaning not available.";
+      if (meaningOn && ttsOn) {
+        autoScrollElement(meaningPanel);
+      }
+    }
+
+    function highlight(index) {
+      currentIndex = index;
+      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("active"));
+      const el = document.getElementById(`ayah-${index}`);
+      if (el) {
+        el.classList.add("active");
+        autoScrollElement(el);
+      }
+      renderMeaning(index);
+      syncBadges();
+    }
+
+    function triggerEndAction() {
+      resetAudio();
+      if (endAction === "close") {
+        document.body.classList.add("sleep-mode");
+        try { window.close(); } catch {}
+      }
+    }
+
+    function playAyah(index) {
+      if (!ayahs[index]) return;
+      highlight(index);
+      audio.src = ayahs[index].audio;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      playBtn.textContent = "Pause";
+    }
+
+    audio.addEventListener("ended", async () => {
+      await speakMeaningIfEnabled(currentIndex);
+
+      if (repeatEnabled) {
+        computeLoopIndices();
+        const pos = loopIndices.indexOf(currentIndex);
+        if (pos >= 0 && pos + 1 < loopIndices.length) {
+          playAyah(loopIndices[pos + 1]);
+          return;
+        }
+        repeatCompleted++;
+        if (repeatCompleted < repeatTargetCount) {
+          playAyah(loopIndices[0]);
+          return;
+        }
+        repeatCompleted = 0;
+        if (endAction !== "none") {
+          triggerEndAction();
+          return;
+        }
+        repeatEnabled = false;
+        syncBadges();
+        playBtn.textContent = "Play";
+        return;
+      }
+
+      if (currentIndex + 1 < ayahs.length) {
+        playAyah(currentIndex + 1);
+      } else {
+        playBtn.textContent = "Play";
+      }
+    });
 
     async function loadSurahs() {
       const res = await fetch("https://api.alquran.cloud/v1/surah");
@@ -433,43 +769,42 @@
 
     async function loadSurah(num, reciter) {
       resetAudio();
-      clearTimeout(meaningTimer);
+      surahNum = Number(num);
+      surahSelect.value = String(surahNum);
       currentIndex = 0;
+      repeatCompleted = 0;
       container.innerHTML = `<div style="text-align:center;color:var(--gold);padding:2rem;">Loading...</div>`;
 
       const [audioRes, mlRes, enRes] = await Promise.all([
-        fetch(`https://api.alquran.cloud/v1/surah/${num}/${reciter}`),
-        fetch(`https://api.alquran.cloud/v1/surah/${num}/ml.abdulhameed`).catch(() => null),
-        fetch(`https://api.alquran.cloud/v1/surah/${num}/en.sahih`).catch(() => null)
+        fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/${reciter}`),
+        fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/ml.abdulhameed`).catch(() => null),
+        fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.sahih`).catch(() => null)
       ]);
 
       const audioJson = await audioRes.json();
-      const surahNum = Number(num);
       ayahs = audioJson.data.ayahs;
-
       mlTrans = mlRes && mlRes.ok ? (await mlRes.json()).data.ayahs.map(a => a.text) : [];
       enTrans = enRes && enRes.ok ? (await enRes.json()).data.ayahs.map(a => a.text) : [];
 
       surahTitle.textContent = audioJson.data.name;
-      // Show separate Bismillah header for all surahs except Al-Fatihah (1) and At-Tawbah (9)
       bismillahLine.style.display = (surahNum !== 1 && surahNum !== 9) ? "block" : "none";
       container.innerHTML = "";
 
-      const pages = [...new Set(ayahs.map(a => a.page))];
-      rangeStartEl.min = pages[0];
-      rangeStartEl.max = pages[pages.length - 1];
-      rangeEndEl.min = pages[0];
-      rangeEndEl.max = pages[pages.length - 1];
-      rangeStartEl.value = pages[0];
-      rangeEndEl.value = pages[0];
+      maxAyah = ayahs.length;
+      ayahStart = 1;
+      ayahEnd = 1;
+
+      const pages = ayahs.map(a => a.page);
+      minPage = Math.min(...pages);
+      maxPage = Math.max(...pages);
+      pageStart = minPage;
+      pageEnd = minPage;
 
       ayahs.forEach((a, i) => {
         let verseText = a.text || "";
-        // Separate Bismillah from first ayah text so it doesn't run straight into Alif-Lam-Meem etc.
         if (i === 0 && surahNum !== 1 && surahNum !== 9) {
           verseText = verseText.replace(BISMILLAH_REGEX, "").trim();
         }
-
         const span = document.createElement("span");
         span.className = "ayah";
         span.id = `ayah-${i}`;
@@ -481,211 +816,135 @@
         span.appendChild(badge);
 
         span.addEventListener("click", () => {
-          repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
+          repeatCompleted = 0;
           playAyah(i);
         });
         container.appendChild(span);
       });
 
-      clearLoopState(false);
-      highlight(0, false);
-      window.scrollTo({ top: 0, behavior: "instant" });
+      computeLoopIndices();
+      highlight(0);
+      stage.scrollTop = 0;
     }
 
-    function updateLoopLabels() {
-      const mode = loopModeEl.value;
-      const text = mode === "none"
-        ? "Loop: Off"
-        : `Loop: ${mode.toUpperCase()} (#${loopIteration + 1})`;
-      loopBadge.textContent = text;
-      const a = ayahs[currentIndex];
-      statusPill.textContent = `${text} • Page ${a?.page || 1}`;
-    }
-
-    function clearLoopState(resetSelect = true) {
-      if (resetSelect) loopModeEl.value = "none";
-      loopIndices = [];
-      loopIteration = 0;
-      repeatCountLeft = 0;
-      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("in-loop"));
-      updateLoopLabels();
-    }
-
-    function computeLoopRange() {
-      const mode = loopModeEl.value;
-      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("in-loop"));
-      loopIteration = 0;
-
-      if (mode === "none") {
-        loopIndices = [];
-        updateLoopLabels();
-        return;
-      }
-
-      const startVal = Number(rangeStartEl.value) || 1;
-      const endVal = Number(rangeEndEl.value) || startVal;
-
-      if (mode === "page") {
-        const minP = Math.min(startVal, endVal);
-        const maxP = Math.max(startVal, endVal);
-        loopIndices = ayahs.map((a, i) => (a.page >= minP && a.page <= maxP ? i : -1)).filter(i => i >= 0);
-      } else if (mode === "ayah") {
-        const minA = Math.min(startVal, endVal);
-        const maxA = Math.max(startVal, endVal);
-        loopIndices = ayahs.map((a, i) => (a.numberInSurah >= minA && a.numberInSurah <= maxA ? i : -1)).filter(i => i >= 0);
-      } else {
-        loopIndices = ayahs.map((_, i) => i);
-      }
-
-      if (!loopIndices.length) loopIndices = ayahs.map((_, i) => i);
-
-      if (mode === "page" || mode === "ayah") {
-        loopIndices.forEach(i => document.getElementById(`ayah-${i}`)?.classList.add("in-loop"));
-      }
-      updateLoopLabels();
-    }
-
-    function renderMeaning(index, useDelay = true) {
-      clearTimeout(meaningTimer);
-      const a = ayahs[index];
-      const lang = langSelect.value;
-      const delayMs = Number(meaningDelaySelect.value) || 0;
-
-      meaningTitle.textContent = `Ayah ${a?.numberInSurah || index + 1} • Juz ${a?.juz || 1}`;
-      meaningMl.style.display = (lang === "ml" || lang === "both") ? "block" : "none";
-      meaningEn.style.display = (lang === "en" || lang === "both") ? "block" : "none";
-      meaningMl.textContent = mlTrans[index] || "Malayalam meaning not available.";
-      meaningEn.textContent = enTrans[index] || "English meaning not available.";
-
-      if (!meaningPanel.classList.contains("show") || !useDelay || delayMs <= 0) {
-        meaningWaitingNote.style.display = "none";
-        meaningBody.classList.remove("waiting");
-        return;
-      }
-
-      meaningBody.classList.add("waiting");
-      meaningWaitingNote.style.display = "block";
-      meaningTimer = setTimeout(() => {
-        meaningWaitingNote.style.display = "none";
-        meaningBody.classList.remove("waiting");
-      }, delayMs);
-    }
-
-    function highlight(index, useDelay = true) {
-      currentIndex = index;
-      document.querySelectorAll(".ayah").forEach(el => el.classList.remove("active"));
-      const el = document.getElementById(`ayah-${index}`);
-      if (el) {
-        el.classList.add("active");
-        if (!document.body.classList.contains("meaning-only")) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      }
-      renderMeaning(index, useDelay);
-      updateLoopLabels();
-    }
-
-    function playAyah(index) {
-      if (!ayahs[index]) return;
-      highlight(index, true);
-      audio.src = ayahs[index].audio;
-      audio.currentTime = 0;
-      audio.play().catch(() => {});
-      playBtn.textContent = "Pause";
-    }
-
-    audio.addEventListener("ended", () => {
-      const repeatPerAyah = Math.max(1, Number(ayahRepeatEl.value) || 1);
-      if (repeatCountLeft > 0) {
-        repeatCountLeft--;
-        playAyah(currentIndex);
-        return;
-      }
-
-      const mode = loopModeEl.value;
-      if (mode === "page" || mode === "ayah") {
-        const pos = loopIndices.indexOf(currentIndex);
-        const nextPos = pos + 1;
-        repeatCountLeft = repeatPerAyah - 1;
-        if (nextPos < loopIndices.length) {
-          playAyah(loopIndices[nextPos]);
-        } else {
-          loopIteration++;
-          playAyah(loopIndices[0]);
-        }
-      } else if (currentIndex + 1 < ayahs.length) {
-        repeatCountLeft = repeatPerAyah - 1;
-        playAyah(currentIndex + 1);
-      } else if (mode === "surah") {
-        repeatCountLeft = repeatPerAyah - 1;
-        loopIteration++;
-        playAyah(0);
-      } else {
-        playBtn.textContent = "Play";
-      }
+    settingsToggleBtn.addEventListener("click", () => {
+      const open = controlsBar.classList.toggle("open");
+      settingsToggleBtn.classList.toggle("is-open", open);
     });
 
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
         if (!audio.src) {
-          const startIdx = (loopModeEl.value !== "none" && loopIndices.length) ? loopIndices[0] : 0;
-          repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
+          computeLoopIndices();
+          const startIdx = repeatEnabled ? loopIndices[0] : 0;
+          repeatCompleted = 0;
           playAyah(startIdx);
         } else {
           audio.play().catch(() => {});
           playBtn.textContent = "Pause";
         }
       } else {
-        audio.pause();
-        playBtn.textContent = "Play";
+        resetAudio();
       }
     });
 
     restartBtn.addEventListener("click", () => {
-      const startIdx = (loopModeEl.value !== "none" && loopIndices.length) ? loopIndices[0] : 0;
-      repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
-      playAyah(startIdx);
-    });
-
-    loopModeEl.addEventListener("change", () => {
-      computeLoopRange();
-      if (loopModeEl.value === "none") {
-        updateLoopLabels();
-      }
-    });
-
-    applyLoopBtn.addEventListener("click", () => {
-      computeLoopRange();
-      if (loopModeEl.value !== "none" && loopIndices.length) {
-        repeatCountLeft = Math.max(1, Number(ayahRepeatEl.value) || 1) - 1;
-        playAyah(loopIndices[0]);
-      }
-    });
-
-    clearLoopBtn.addEventListener("click", () => {
-      clearLoopState(true);
+      repeatCompleted = 0;
+      computeLoopIndices();
+      playAyah(repeatEnabled ? loopIndices[0] : 0);
     });
 
     meaningBtn.addEventListener("click", () => {
-      const isOpen = meaningPanel.classList.toggle("show");
-      document.body.classList.toggle("meaning-only", isOpen);
-      meaningBtn.classList.toggle("active-toggle", isOpen);
-      highlight(currentIndex, isOpen);
+      meaningOn = !meaningOn;
+      meaningPanel.classList.toggle("show", meaningOn);
+      document.body.classList.toggle("meaning-only", meaningOn);
+      renderMeaning(currentIndex);
+      syncBadges();
     });
 
-    langSelect.addEventListener("change", () => renderMeaning(currentIndex, false));
-    meaningDelaySelect.addEventListener("change", () => renderMeaning(currentIndex, true));
+    ttsBtn.addEventListener("click", () => {
+      ttsOn = !ttsOn;
+      if (!ttsOn) stopTts();
+      syncBadges();
+    });
+
+    bothTtsBtn.addEventListener("click", () => {
+      allowBothTts = !allowBothTts;
+      syncBadges();
+    });
+
+    langSelect.addEventListener("change", () => renderMeaning(currentIndex));
+
+    repeatToggleBtn.addEventListener("click", () => {
+      repeatEnabled = !repeatEnabled;
+      repeatCompleted = 0;
+      computeLoopIndices();
+      syncBadges();
+    });
+
+    document.querySelectorAll(".scope-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        repeatScope = btn.dataset.scope;
+        repeatEnabled = true;
+        repeatCompleted = 0;
+        computeLoopIndices();
+        syncBadges();
+      });
+    });
+
+    document.getElementById("repDec").addEventListener("click", () => {
+      repeatTargetCount = Math.max(1, repeatTargetCount - 1);
+      syncBadges();
+    });
+    document.getElementById("repInc").addEventListener("click", () => {
+      repeatTargetCount = Math.min(99, repeatTargetCount + 1);
+      syncBadges();
+    });
+
+    document.querySelectorAll(".arrow-btn[data-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target;
+        const dir = Number(btn.dataset.dir);
+        if (target === "ayahStart") ayahStart = Math.min(maxAyah, Math.max(1, ayahStart + dir));
+        if (target === "ayahEnd") ayahEnd = Math.min(maxAyah, Math.max(ayahStart, ayahEnd + dir));
+        if (target === "pageStart") pageStart = Math.min(maxPage, Math.max(minPage, pageStart + dir));
+        if (target === "pageEnd") pageEnd = Math.min(maxPage, Math.max(pageStart, pageEnd + dir));
+        computeLoopIndices();
+        syncBadges();
+      });
+    });
+
+    document.getElementById("surahDec").addEventListener("click", () => {
+      loadSurah(Math.max(1, surahNum - 1), reciterSelect.value);
+    });
+    document.getElementById("surahInc").addEventListener("click", () => {
+      loadSurah(Math.min(114, surahNum + 1), reciterSelect.value);
+    });
+
+    audioOffBtn.addEventListener("click", () => {
+      endAction = endAction === "audio" ? "none" : "audio";
+      syncBadges();
+    });
+
+    closeAppBtn.addEventListener("click", () => {
+      endAction = endAction === "close" ? "none" : "close";
+      syncBadges();
+    });
+
+    document.getElementById("sleepOverlay").addEventListener("click", () => {
+      document.body.classList.remove("sleep-mode");
+    });
+
+    dimBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dim-mode");
+      dimBtn.classList.toggle("led-active");
+    });
 
     themeBtn.addEventListener("click", () => {
       themeIdx = (themeIdx + 1) % THEMES.length;
       const t = THEMES[themeIdx];
       document.body.dataset.theme = t;
-      themeBtn.textContent = `Theme: ${THEME_LABELS[t]}`;
-    });
-
-    dimBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dim-mode");
-      dimBtn.classList.toggle("active-toggle");
+      themeBtn.textContent = t[0].toUpperCase() + t.slice(1);
     });
 
     focusBtn.addEventListener("click", (e) => {
