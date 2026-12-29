@@ -18,9 +18,11 @@
     body[data-theme="royal"] { --bg-1: #24190c; --bg-2: #0d0a06; }
     body[data-theme="emerald"] { --bg-1: #0d241c; --bg-2: #08110e; }
 
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 16px 16px 140px;
+      padding: 16px 16px 180px;
       background: #0f0f0f;
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
@@ -61,7 +63,7 @@
       margin-bottom: 12px;
       cursor: pointer;
     }
-    .verse.active { border-color: var(--active-blue); }
+    .verse.active { border-color: var(--active-blue); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
     .meta { font-size: 13px; color: #aaa; margin-bottom: 6px; }
     .sa { font-size: 17px; margin: 6px 0; color: #ffd166; }
     .en { font-size: 15px; margin: 6px 0; color: #e5e5e5; }
@@ -113,9 +115,15 @@
     }
     .controls-panel.open { display: flex; }
     .row-top { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
-    .row-meaning { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
-    .combo { display: flex; gap: 4px; align-items: center; }
-    .combo select { flex: 1; color: var(--active-blue); border-color: var(--active-blue); }
+    .row-meaning {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .row-meaning button { white-space: nowrap; }
+    .combo { display: flex; gap: 4px; align-items: center; flex: 1 1 190px; min-width: 150px; }
+    .combo select { flex: 1; color: var(--active-blue); border-color: var(--active-blue); min-width: 0; }
     .led-active { color: var(--active-blue) !important; border-color: var(--active-blue) !important; }
     button.primary { background: var(--gold); color: #111; border: none; font-weight: 700; }
 
@@ -223,11 +231,30 @@
         <button type="button" id="ttsBtn">Meaning Read</button>
         <div class="combo">
           <button type="button" id="meaningBtn" class="led-active">Meaning</button>
-          <select id="langSelect">
-            <option value="all">എല്ലാം</option>
-            <option value="ml">മലയാളം</option>
-            <option value="en">ഇംഗ്ലീഷ്</option>
-            <option value="sa">സംസ്കൃതം</option>
+          <select id="langSelect" aria-label="Language">
+            <option value="all">എല്ലാം (All)</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+            <option value="en">English (ഇംഗ്ലീഷ്)</option>
+            <option value="sa">संस्कृतम् (Sanskrit)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="or">ଓଡ଼ିଆ (Odia)</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="fr">Français (French)</option>
+            <option value="de">Deutsch (German)</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="pt">Português (Portuguese)</option>
+            <option value="ru">Русский (Russian)</option>
+            <option value="ja">日本語 (Japanese)</option>
+            <option value="ko">한국어 (Korean)</option>
+            <option value="zh">中文 (Chinese)</option>
           </select>
         </div>
         <button type="button" id="plusEnglishBtn">+ English</button>
@@ -361,11 +388,20 @@
     let activeIndex = 0;
     let isPlaying = false;
     let playTimer = null;
+    let loopToken = 0;
 
     const controlsPanel = document.getElementById("controlsPanel");
     const collapsedBar = document.getElementById("collapsedBar");
     const partSelect = document.getElementById("partSelect");
     const langSelect = document.getElementById("langSelect");
+
+    const TTS_LANG_MAP = {
+      ml: "ml-IN", en: "en-US", sa: "hi-IN", hi: "hi-IN", ta: "ta-IN",
+      te: "te-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN", gu: "gu-IN",
+      pa: "pa-IN", or: "or-IN", ar: "ar-SA", ur: "ur-PK", fr: "fr-FR",
+      de: "de-DE", es: "es-ES", pt: "pt-PT", ru: "ru-RU", ja: "ja-JP",
+      ko: "ko-KR", zh: "zh-CN"
+    };
 
     function normalizeText(str) {
       return String(str || "")
@@ -388,6 +424,15 @@
       });
     }
 
+    function getLangMeaning(v, lang) {
+      if (!v) return "";
+      if (lang === "sa") return v.sa || "";
+      if (lang === "en") return v.en || v.meaningEn || "";
+      if (lang === "ml") return v.ml || v.meaningMl || "";
+      const map = v.translations || v.meanings || {};
+      return map[lang] || v[lang] || "";
+    }
+
     function matchesSearch(v, rawQuery) {
       const q = normalizeText(rawQuery);
       if (!q) return true;
@@ -395,7 +440,8 @@
       const vs = String(v.verse || "");
       const refMatch = q.match(/^(\d+)\s*[.:]\s*(\d+)$/);
       if (refMatch) return ch === refMatch[1] && vs === refMatch[2];
-      const fields = [v.sa, v.en, v.ml, v.word, v.wordMeaning, v.meaning, v.meaningMl, v.meaningEn, `${ch}.${vs}`, `${ch}:${vs}`];
+      const extraVals = Object.values(v.translations || v.meanings || {});
+      const fields = [v.sa, v.en, v.ml, v.word, v.wordMeaning, v.meaning, v.meaningMl, v.meaningEn, ...extraVals, `${ch}.${vs}`, `${ch}:${vs}`];
       if (/^\d+$/.test(q)) return vs === q || ch === q || fields.some((f) => normalizeText(f).includes(q));
       const tokens = q.split(" ").filter(Boolean);
       const combined = normalizeText(fields.join(" "));
@@ -427,27 +473,56 @@
       collapsedBar.classList.toggle("hidden", controlsPanel.classList.contains("open"));
     }
 
-    function speakVerse(v) {
-      if (!ttsOn || !meaningOn || !v || !("speechSynthesis" in window)) return Promise.resolve();
-      return new Promise(resolve => {
-        try {
-          window.speechSynthesis.cancel();
-          const primary = currentLang === "en" ? (v.en || v.ml || "") : (v.ml || v.en || "");
-          const u1 = new SpeechSynthesisUtterance(primary);
-          u1.lang = currentLang === "en" ? "en-US" : "ml-IN";
-          u1.onend = () => {
-            if (plusEnglish && currentLang !== "en" && v.en) {
-              const u2 = new SpeechSynthesisUtterance(v.en);
-              u2.lang = "en-US";
-              u2.onend = resolve;
-              u2.onerror = resolve;
-              window.speechSynthesis.speak(u2);
-            } else resolve();
-          };
-          u1.onerror = resolve;
-          window.speechSynthesis.speak(u1);
-        } catch { resolve(); }
+    function speakQueue(items, token) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window) || !items.length) return resolve();
+        window.speechSynthesis.cancel();
+        let i = 0;
+
+        function next() {
+          if (!isPlaying && !ttsOn) return resolve();
+          if (token !== loopToken) return resolve();
+          if (i >= items.length) return resolve();
+          const { text, lang } = items[i++];
+          if (!text) return next();
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang;
+            u.onend = next;
+            u.onerror = next;
+            window.speechSynthesis.speak(u);
+          } catch {
+            next();
+          }
+        }
+        next();
       });
+    }
+
+    function speakVerse(v, token = loopToken) {
+      if (!ttsOn || !v) return Promise.resolve();
+      const queue = [];
+
+      if (v.sa) queue.push({ text: v.sa, lang: "hi-IN" });
+
+      if (meaningOn) {
+        if (currentLang === "all") {
+          if (v.ml) queue.push({ text: v.ml, lang: "ml-IN" });
+          if (v.en) queue.push({ text: v.en, lang: "en-US" });
+        } else {
+          const selectedText = getLangMeaning(v, currentLang);
+          if (selectedText) {
+            queue.push({ text: selectedText, lang: TTS_LANG_MAP[currentLang] || "en-US" });
+          }
+          if (plusEnglish && currentLang !== "en" && v.en) {
+            queue.push({ text: v.en, lang: "en-US" });
+          }
+        }
+        const extra = v.wordMeaning || v.meaning || v.meaningMl || v.meaningEn || "";
+        if (extra) queue.push({ text: extra, lang: "ml-IN" });
+      }
+
+      return speakQueue(queue, token);
     }
 
     function renderGita() {
@@ -474,73 +549,161 @@
       if (activeIndex >= verses.length) activeIndex = 0;
 
       container.innerHTML = verses.map((v, idx) => {
-        const showSa = meaningOn && (currentLang === "all" || currentLang === "sa");
-        const showMl = meaningOn && (currentLang === "all" || currentLang === "ml");
-        const showEn = meaningOn && (currentLang === "all" || currentLang === "en" || plusEnglish);
-        const saHtml = showSa && v.sa ? `<p class="sa">${v.sa}</p>` : "";
-        const enHtml = showEn && v.en ? `<p class="en">${v.en}</p>` : "";
-        const mlHtml = showMl && v.ml ? `<p class="ml">${v.ml}</p>` : "";
-        const meaningText = meaningOn ? (v.wordMeaning || v.meaning || v.meaningMl || v.meaningEn || "") : "";
-        const meaningHtml = meaningText ? `<p class="meaning">വാക്കർത്ഥം: ${meaningText}</p>` : "";
+        const saHtml = v.sa ? `<p class="sa">${v.sa}</p>` : "";
+        let meaningBlocks = "";
+
+        if (meaningOn) {
+          if (currentLang === "all") {
+            if (v.en) meaningBlocks += `<p class="en">${v.en}</p>`;
+            if (v.ml) meaningBlocks += `<p class="ml">${v.ml}</p>`;
+          } else if (currentLang === "sa") {
+            // sa already shown above
+          } else if (currentLang === "en") {
+            if (v.en) meaningBlocks += `<p class="en">${v.en}</p>`;
+          } else if (currentLang === "ml") {
+            if (v.ml) meaningBlocks += `<p class="ml">${v.ml}</p>`;
+            if (plusEnglish && v.en) meaningBlocks += `<p class="en">${v.en}</p>`;
+          } else {
+            const customText = getLangMeaning(v, currentLang);
+            meaningBlocks += customText
+              ? `<p class="ml">${customText}</p>`
+              : `<p class="meaning">${currentLang.toUpperCase()} വിവർത്തനം ഈ ഫയലിൽ ചേർത്തിട്ടില്ല.</p>`;
+            if (plusEnglish && v.en) meaningBlocks += `<p class="en">${v.en}</p>`;
+          }
+        }
+
+        const extraText = meaningOn ? (v.wordMeaning || v.meaning || v.meaningMl || v.meaningEn || "") : "";
+        const meaningHtml = extraText ? `<p class="meaning">വാക്കർത്ഥം: ${extraText}</p>` : "";
+
         return `
           <article class="verse ${idx === activeIndex ? "active" : ""}" data-idx="${idx}">
             <div class="meta">അധ്യായം ${v.chapter} · ശ്ലോകം ${v.verse}</div>
-            ${saHtml}${enHtml}${mlHtml}${meaningHtml}
+            ${saHtml}${meaningBlocks}${meaningHtml}
           </article>
         `;
       }).join("");
 
       container.querySelectorAll(".verse").forEach(el => {
-        el.addEventListener("click", () => { activeIndex = Number(el.dataset.idx) || 0; renderGita(); });
+        el.addEventListener("click", () => {
+          activeIndex = Number(el.dataset.idx) || 0;
+          renderGita();
+          if (ttsOn && !isPlaying) speakVerse(getAllVerses()[activeIndex], loopToken);
+        });
       });
       syncDockUI();
     }
 
+    function applyAutoOff() {
+      stopLoop();
+      if (endAction === "close") {
+        document.body.classList.add("sleep-mode");
+      }
+    }
+
     function stopLoop() {
       isPlaying = false;
+      loopToken++;
       clearTimeout(playTimer);
       try { window.speechSynthesis?.cancel(); } catch {}
       document.getElementById("playBtn").textContent = "Play";
+      syncDockUI();
     }
 
-    async function stepLoop() {
-      if (!isPlaying) return;
+    async function stepLoop(token = loopToken) {
+      if (!isPlaying || token !== loopToken) return;
       const verses = getAllVerses();
       if (!verses.length) return stopLoop();
       renderGita();
-      await speakVerse(verses[activeIndex]);
-      if (!isPlaying) return;
+      const activeEl = document.querySelector(".verse.active");
+      if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      await speakVerse(verses[activeIndex], token);
+      if (!isPlaying || token !== loopToken) return;
+
       playTimer = setTimeout(() => {
+        if (!isPlaying || token !== loopToken) return;
+
         if (repeatEnabled && repeatScope === "verse") {
           const maxV = Math.min(verses.length - 1, Math.max(verseStart, verseEnd) - 1);
           const minV = Math.min(maxV, Math.max(0, verseStart - 1));
-          if (activeIndex < maxV) activeIndex++;
-          else {
+          if (activeIndex < maxV) {
+            activeIndex++;
+          } else {
             repeatDone++;
-            if (repeatDone < verseCount) activeIndex = minV;
-            else { repeatDone = 0; if (endAction === "audio") return stopLoop(); if (endAction === "close") { stopLoop(); document.body.classList.add("sleep-mode"); return; } activeIndex = (activeIndex + 1 < verses.length) ? activeIndex + 1 : 0; }
+            if (repeatDone < verseCount) {
+              activeIndex = minV;
+            } else {
+              repeatDone = 0;
+              if (endAction === "audio" || endAction === "close") return applyAutoOff();
+              activeIndex = (activeIndex + 1 < verses.length) ? activeIndex + 1 : 0;
+            }
           }
-          stepLoop(); return;
+          stepLoop(token);
+          return;
         }
-        if (activeIndex + 1 < verses.length) { activeIndex++; stepLoop(); }
-        else if (repeatEnabled && repeatScope === "part") {
+
+        if (activeIndex + 1 < verses.length) {
+          activeIndex++;
+          stepLoop(token);
+        } else if (repeatEnabled && repeatScope === "part") {
           repeatDone++;
-          if (repeatDone < partCount) { activeIndex = 0; stepLoop(); }
-          else { repeatDone = 0; if (endAction === "audio") return stopLoop(); if (endAction === "close") { stopLoop(); document.body.classList.add("sleep-mode"); return; } return stopLoop(); }
-        } else stopLoop();
-      }, 1500);
+          if (repeatDone < partCount) {
+            activeIndex = 0;
+            stepLoop(token);
+          } else {
+            repeatDone = 0;
+            if (endAction === "audio" || endAction === "close") return applyAutoOff();
+            return stopLoop();
+          }
+        } else {
+          if (endAction === "audio" || endAction === "close") return applyAutoOff();
+          stopLoop();
+        }
+      }, 900);
     }
 
     partSelect.innerHTML = Array.from({ length: TOTAL_PARTS }, (_, i) => `<option value="${i + 1}">Part ${i + 1}</option>`).join("");
     document.getElementById("hideSettingsBtn").addEventListener("click", () => { controlsPanel.classList.remove("open"); syncDockUI(); });
     document.getElementById("showSettingsBtn").addEventListener("click", () => { controlsPanel.classList.add("open"); syncDockUI(); });
-    document.getElementById("playBtn").addEventListener("click", () => { if (isPlaying) stopLoop(); else { isPlaying = true; document.getElementById("playBtn").textContent = "Pause"; stepLoop(); } });
-    document.getElementById("restartBtn").addEventListener("click", () => { repeatDone = 0; activeIndex = 0; isPlaying = true; document.getElementById("playBtn").textContent = "Pause"; stepLoop(); });
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (isPlaying) stopLoop();
+      else {
+        isPlaying = true;
+        ttsOn = true;
+        loopToken++;
+        document.getElementById("playBtn").textContent = "Pause";
+        stepLoop(loopToken);
+      }
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      repeatDone = 0;
+      activeIndex = 0;
+      isPlaying = true;
+      ttsOn = true;
+      loopToken++;
+      document.getElementById("playBtn").textContent = "Pause";
+      stepLoop(loopToken);
+    });
     document.getElementById("meaningBtn").addEventListener("click", () => { meaningOn = !meaningOn; renderGita(); });
     document.getElementById("plusEnglishBtn").addEventListener("click", () => { plusEnglish = !plusEnglish; meaningOn = true; renderGita(); });
-    document.getElementById("ttsBtn").addEventListener("click", () => { ttsOn = !ttsOn; if (ttsOn) { meaningOn = true; speakVerse(getAllVerses()[activeIndex]); } syncDockUI(); });
+    document.getElementById("ttsBtn").addEventListener("click", () => {
+      ttsOn = !ttsOn;
+      if (ttsOn) {
+        meaningOn = true;
+        speakVerse(getAllVerses()[activeIndex], loopToken);
+      } else {
+        try { window.speechSynthesis?.cancel(); } catch {}
+      }
+      syncDockUI();
+    });
     langSelect.addEventListener("change", () => setLang(langSelect.value));
-    document.querySelectorAll(".scope-btn").forEach(b => b.addEventListener("click", () => { repeatEnabled = !(repeatEnabled && repeatScope === b.dataset.scope); repeatScope = b.dataset.scope; repeatDone = 0; syncDockUI(); }));
+    document.querySelectorAll(".scope-btn").forEach(b => b.addEventListener("click", () => {
+      const clicked = b.dataset.scope;
+      repeatEnabled = !(repeatEnabled && repeatScope === clicked);
+      repeatScope = clicked;
+      repeatDone = 0;
+      syncDockUI();
+    }));
     document.querySelectorAll(".v-arrow").forEach(b => b.addEventListener("click", () => {
       const d = Number(b.dataset.dir), k = b.dataset.counter;
       if (k === "verseCount") verseCount = Math.min(999, Math.max(1, verseCount + d));
@@ -549,11 +712,20 @@
       if (k === "verseEnd") verseEnd = Math.min(999, Math.max(verseStart, verseEnd + d));
       if (k === "partStart") partStart = Math.min(TOTAL_PARTS, Math.max(1, partStart + d));
       if (k === "partEnd") partEnd = Math.min(TOTAL_PARTS, Math.max(partStart, partEnd + d));
+      repeatDone = 0;
       syncDockUI();
     }));
     document.getElementById("audioOffBtn").addEventListener("click", () => { endAction = endAction === "audio" ? "none" : "audio"; syncDockUI(); });
     document.getElementById("closeAppBtn").addEventListener("click", () => { endAction = endAction === "close" ? "none" : "close"; syncDockUI(); });
-    document.getElementById("sleepRestartBtn").addEventListener("click", () => { document.body.classList.remove("sleep-mode"); isPlaying = true; stepLoop(); });
+    document.getElementById("sleepRestartBtn").addEventListener("click", () => {
+      document.body.classList.remove("sleep-mode");
+      repeatDone = 0;
+      isPlaying = true;
+      ttsOn = true;
+      loopToken++;
+      document.getElementById("playBtn").textContent = "Pause";
+      stepLoop(loopToken);
+    });
     document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => { theme = b.dataset.theme; syncDockUI(); }));
     document.getElementById("chapterFilter").addEventListener("change", () => { activeIndex = 0; renderGita(); });
     document.getElementById("searchInput").addEventListener("input", () => { activeIndex = 0; renderGita(); });
