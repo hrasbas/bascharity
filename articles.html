@@ -94,64 +94,83 @@
     <div class="footer-note">YOUR PURCHASE SATISFIES A HUNGER&trade;</div>
   </div>
 
-  <script src="article1.js"></script>
   <script>
-    const ARTICLES = [
-      window.ARTICLE_1 || {
-        id: 1,
-        tag: "01 · Guide",
-        title: "Commerce That Ends Hunger: How Everyday Shopping Connects to Poverty Alleviation",
-        subtitle: "article1.js failed to load.",
+    const TOTAL_ARTICLES = 15;
+    const FALLBACK_ARTICLES = Array.from({ length: TOTAL_ARTICLES }, (_, i) => {
+      const id = i + 1;
+      return {
+        id,
+        tag: `${String(id).padStart(2, "0")} · Guide`,
+        title: `Article ${id}`,
+        subtitle: `article${id}.js not loaded yet.`,
         sections: []
-      },
-      { id: 2, tag: "02 · Guide", title: "7 Things to Check Before Buying Online So You Never Get Scammed", subtitle: "Practical checks before entering card details or confirming an order.", sections: [{ heading: "Domain, Seller & Terms", paragraphs: ["Verify the exact domain name, seller history, return window, warranty coverage, and final landed cost including taxes and shipping."] }] },
-      { id: 3, tag: "03 · Guide", title: "Same Product, Different Sites: How to Find the Lowest Real Price", subtitle: "Comparing total checkout cost instead of headline discounts.", sections: [{ heading: "Compare Total Cost", paragraphs: ["Check the exact model number across authorized stores, compare delivery fees and bank offers, and confirm whether warranty applies in your country."] }] },
-      { id: 4, tag: "04 · Guide", title: "How Affiliate Marketing Works in Plain Language", subtitle: "Attribution, disclosures, and why honest links outperform spam.", sections: [{ heading: "Simple Attribution", paragraphs: ["A referral link records which directory helped you compare options. Clear disclosures and accurate recommendations keep readers coming back."] }] },
-      { id: 5, tag: "05 · Guide", title: "How to Spot Fake Discounts and Festive Sale Traps", subtitle: "Separating real price drops from inflated MRP tags.", sections: [{ heading: "Check Baseline Prices", paragraphs: ["Compare against prior weeks, watch out for older stock bundled into sale banners, and only buy items you already planned to purchase."] }] },
-      { id: 6, tag: "06 · Guide", title: "Warranty & Return Policies: The Fine Print Buyers Should Read First", subtitle: "Protecting yourself before unboxing.", sections: [{ heading: "Before You Pay", paragraphs: ["Confirm replacement vs. repair rules, service center availability, and open-box or seal conditions."] }] },
-      { id: 7, tag: "07 · Guide", title: "Seller Ratings, Reviews & Real Experiences: How to Tell Them Apart", subtitle: "Reading patterns rather than isolated stars.", sections: [{ heading: "Look for Specifics", paragraphs: ["Long-term durability notes and balanced pros/cons usually carry more signal than generic five-star praise."] }] },
-      { id: 8, tag: "08 · Guide", title: "When Small Amounts Create Big Change: Micro-Donation Culture", subtitle: "Consistency over one-time spikes.", sections: [{ heading: "Steady Participation", paragraphs: ["Small, repeatable contributions backed by clear reporting build durable support over years."] }] },
-      { id: 9, tag: "09 · Guide", title: "Ethics in Commerce: Sustaining Honesty and Transparency", subtitle: "Why clarity is a competitive advantage.", sections: [{ heading: "Trust Compounds", paragraphs: ["Stating limitations, fees, and intentions plainly reduces disputes and builds lasting community loyalty."] }] },
-      { id: 10, tag: "10 · Guide", title: "Mistakes to Avoid When Buying Electronics and Home Appliances", subtitle: "Power ratings, support, and real needs.", sections: [{ heading: "Match Needs to Specs", paragraphs: ["Avoid paying for unused features while checking voltage compatibility, spare parts, and service coverage."] }] },
-      { id: 11, tag: "11 · Guide", title: "International Shopping, Currency Conversion & Shipping Costs Explained", subtitle: "What changes when you order across borders.", sections: [{ heading: "Cross-Border Basics", paragraphs: ["Factor in FX markups, import duties, customs clearance delays, and international return friction."] }] },
-      { id: 12, tag: "12 · Guide", title: "Family Budgets & Smart Purchasing: Needs vs. Luxury", subtitle: "A calm framework for monthly decisions.", sections: [{ heading: "Order of Priority", paragraphs: ["Cover essentials and reserves first, apply a waiting period to discretionary items, and keep debt manageable."] }] },
-      { id: 13, tag: "13 · Guide", title: "Digital Payment Safety: Everyday Habits for Online Checkout", subtitle: "Reducing exposure during routine transactions.", sections: [{ heading: "Safer Checkout", paragraphs: ["Use trusted payment rails, enable alerts, review statements regularly, and never share OTPs or PINs."] }] },
-      { id: 14, tag: "14 · Guide", title: "How to Build Long-Term Trust in Charitable Initiatives", subtitle: "Accountability, documentation, and respectful communication.", sections: [{ heading: "Verifiable Stewardship", paragraphs: ["Clear separation of funds, consistent updates, and dignified storytelling protect both donors and recipients."] }] },
-      { id: 15, tag: "15 · Guide", title: "Every Purchase as Support: Becoming a Responsible Consumer", subtitle: "Bringing ethics, research, and generosity together.", sections: [{ heading: "A Lasting Habit", paragraphs: ["Buy only what you need, compare fairly, and support transparent initiatives that turn everyday activity into real relief."] }] }
-    ];
+      };
+    });
+
+    const articlesMap = new Map(FALLBACK_ARTICLES.map((a) => [a.id, a]));
+    const loadedScripts = new Set();
 
     const grid = document.getElementById("articlesGrid");
     const listSection = document.getElementById("listSection");
     const readerView = document.getElementById("readerView");
 
-    grid.innerHTML = ARTICLES.map((a) => `
-      <div class="card">
-        <div>
-          <div class="tag">${a.tag}</div>
-          <h3>${a.title}</h3>
-          <p>${a.subtitle}</p>
-        </div>
-        <button type="button" class="open-btn" data-id="${a.id}">Read &rarr;</button>
-      </div>
-    `).join("");
+    function renderGrid() {
+      grid.innerHTML = Array.from({ length: TOTAL_ARTICLES }, (_, i) => {
+        const id = i + 1;
+        const a = articlesMap.get(id);
+        return `
+          <div class="card">
+            <div>
+              <div class="tag">${a.tag || `${String(id).padStart(2, "0")} · Guide`}</div>
+              <h3>${a.title || `Article ${id}`}</h3>
+              <p>${a.subtitle || ""}</p>
+            </div>
+            <button type="button" class="open-btn" data-id="${id}">Read &rarr;</button>
+          </div>
+        `;
+      }).join("");
+    }
 
-    function openArticle(id) {
-      const a = ARTICLES.find((x) => x.id === id) || ARTICLES[0];
+    function loadScript(id) {
+      if (loadedScripts.has(id)) return Promise.resolve();
+      return new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = `article${id}.js`;
+        s.onload = () => {
+          loadedScripts.add(id);
+          const data = window[`ARTICLE_${id}`];
+          if (data && typeof data === "object") {
+            articlesMap.set(id, { id, ...data });
+          }
+          resolve();
+        };
+        s.onerror = () => resolve();
+        document.body.appendChild(s);
+      });
+    }
+
+    function renderArticleView(a) {
       listSection.style.display = "none";
       readerView.classList.add("active");
       readerView.innerHTML = `
         <div class="reader-top">
-          <span class="tag">${a.tag}</span>
+          <span class="tag">${a.tag || `${String(a.id).padStart(2, "0")} · Guide`}</span>
           <button type="button" class="back-btn" id="backToListBtn">&larr; All Articles</button>
         </div>
-        <h2>${a.title}</h2>
-        <p class="reader-subtitle">${a.subtitle}</p>
+        <h2>${a.title || `Article ${a.id}`}</h2>
+        <p class="reader-subtitle">${a.subtitle || ""}</p>
         ${(a.sections || []).map((s) => `
-          <h3>${s.heading}</h3>
+          <h3>${s.heading || ""}</h3>
           ${(s.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}
         `).join("")}
       `;
       document.getElementById("backToListBtn").addEventListener("click", closeArticle);
+    }
+
+    async function openArticle(id) {
+      await loadScript(id);
+      const a = articlesMap.get(id) || FALLBACK_ARTICLES[0];
+      renderArticleView(a);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -167,6 +186,9 @@
       if (!btn) return;
       openArticle(Number(btn.dataset.id));
     });
+
+    renderGrid();
+    Promise.all(Array.from({ length: TOTAL_ARTICLES }, (_, i) => loadScript(i + 1))).then(renderGrid);
   </script>
 </body>
 </html>
