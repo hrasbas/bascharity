@@ -1,9 +1,23 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ml">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bible & Torah Reader Shell</title>
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0NH1KVHHC"></script>
+  <script>
+    const GA_MEASUREMENT_ID = "G-W0NH1KVHHC";
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", GA_MEASUREMENT_ID, { send_page_view: true });
+    function trackBibleEvent(name, params = {}) {
+      if (typeof gtag === "function") gtag("event", name, params);
+    }
+  </script>
+
   <style>
     :root {
       --bg-1: #0d241c;
@@ -365,6 +379,7 @@
     const MODES = {
       ot: {
         label: "പഴയ നിയമം (Old Testament)",
+        gaKey: "old_testament",
         books: [
           ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27], ["Numbers", 36], ["Deuteronomy", 34],
           ["Joshua", 24], ["Judges", 21], ["Ruth", 4], ["1 Samuel", 31], ["2 Samuel", 24],
@@ -378,6 +393,7 @@
       },
       nt: {
         label: "പുതിയ നിയമം (New Testament)",
+        gaKey: "new_testament",
         books: [
           ["Matthew", 28], ["Mark", 16], ["Luke", 24], ["John", 21], ["Acts", 28],
           ["Romans", 16], ["1 Corinthians", 16], ["2 Corinthians", 13], ["Galatians", 6], ["Ephesians", 6],
@@ -389,6 +405,7 @@
       },
       torah: {
         label: "തോറ / തനഖ് (Torah / Tanakh)",
+        gaKey: "torah_tanakh",
         books: [
           ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27], ["Numbers", 36], ["Deuteronomy", 34],
           ["Joshua", 24], ["1 Samuel", 31], ["2 Samuel", 24], ["1 Kings", 22], ["2 Kings", 25],
@@ -436,6 +453,10 @@
     const statusBar = document.getElementById("statusBar");
     const controlsPanel = document.getElementById("controlsPanel");
     const collapsedBar = document.getElementById("collapsedBar");
+
+    function getGaSection() {
+      return (MODES[currentMode] && MODES[currentMode].gaKey) || currentMode;
+    }
 
     function getSortedWorldLanguages() {
       let dn = null;
@@ -567,6 +588,14 @@
       container.querySelectorAll(".verse-card").forEach((el) => {
         el.addEventListener("click", () => {
           activeIndex = Number(el.dataset.idx) || 0;
+          const v = list[activeIndex];
+          trackBibleEvent("bible_verse_select", {
+            testament: getGaSection(),
+            book: currentBook,
+            chapter: currentChapter,
+            verse: v ? v.verse : activeIndex + 1,
+            lang: currentLang
+          });
           renderVerses();
           if (ttsOn && !isPlaying) speakVerse(list[activeIndex], loopToken);
         });
@@ -635,6 +664,13 @@
         versesCache = await fetchChapterVerses(currentBook, currentChapter);
         if (resetIndex) activeIndex = 0;
         statusBar.textContent = `${MODES[currentMode].label} — ${currentBook} ${currentChapter} (${versesCache.length} വാക്യങ്ങൾ)`;
+        trackBibleEvent("bible_chapter_load", {
+          testament: getGaSection(),
+          book: currentBook,
+          chapter: currentChapter,
+          verses_count: versesCache.length,
+          lang: currentLang
+        });
       } catch {
         versesCache = [];
         statusBar.textContent = `API-യിൽ നിന്ന് വലിച്ചെടുക്കാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.`;
@@ -692,21 +728,69 @@
     document.querySelectorAll(".mode-tab").forEach((btn) => btn.addEventListener("click", () => {
       stopLoop(); currentMode = btn.dataset.mode;
       document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === btn));
-      populateBooksAndChapters(false); loadCurrentChapter(true);
+      populateBooksAndChapters(false);
+      trackBibleEvent("bible_mode_switch", {
+        testament: getGaSection(),
+        book: currentBook,
+        lang: currentLang
+      });
+      loadCurrentChapter(true);
     }));
-    bookSelect.addEventListener("change", () => { stopLoop(); currentBook = bookSelect.value; currentChapter = 1; populateBooksAndChapters(true); loadCurrentChapter(true); });
-    chapterSelect.addEventListener("change", () => { stopLoop(); currentChapter = Number(chapterSelect.value) || 1; loadCurrentChapter(true); });
+    bookSelect.addEventListener("change", () => {
+      stopLoop(); currentBook = bookSelect.value; currentChapter = 1;
+      populateBooksAndChapters(true);
+      trackBibleEvent("bible_book_select", { testament: getGaSection(), book: currentBook, lang: currentLang });
+      loadCurrentChapter(true);
+    });
+    chapterSelect.addEventListener("change", () => {
+      stopLoop(); currentChapter = Number(chapterSelect.value) || 1;
+      trackBibleEvent("bible_chapter_select", { testament: getGaSection(), book: currentBook, chapter: currentChapter, lang: currentLang });
+      loadCurrentChapter(true);
+    });
     document.getElementById("searchInput").addEventListener("input", () => { activeIndex = 0; renderVerses(); });
     langSearchInput.addEventListener("input", () => populateLanguageDropdown(langSearchInput.value));
     document.getElementById("langSearchClearBtn").addEventListener("click", () => { langSearchInput.value = ""; populateLanguageDropdown(""); });
-    langSelect.addEventListener("change", () => { currentLang = langSelect.value; renderVerses(); });
+    langSelect.addEventListener("change", () => {
+      currentLang = langSelect.value;
+      trackBibleEvent("bible_lang_change", { testament: getGaSection(), book: currentBook, chapter: currentChapter, lang: currentLang });
+      renderVerses();
+    });
     document.getElementById("meaningBtn").addEventListener("click", () => { meaningOn = !meaningOn; renderVerses(); });
     document.getElementById("plusEnglishBtn").addEventListener("click", () => { plusEnglish = !plusEnglish; meaningOn = true; renderVerses(); });
-    document.getElementById("hebrewBtn").addEventListener("click", () => { showHebrew = !showHebrew; renderVerses(); });
-    document.getElementById("syriacBtn").addEventListener("click", () => { showSyriac = !showSyriac; renderVerses(); });
-    document.getElementById("ttsBtn").addEventListener("click", () => { ttsOn = !ttsOn; if (ttsOn) speakVerse(getFilteredVerses()[activeIndex], loopToken); else { try { window.speechSynthesis?.cancel(); } catch {} } syncDockUI(); });
-    document.getElementById("playBtn").addEventListener("click", () => { if (isPlaying) stopLoop(); else { isPlaying = true; ttsOn = true; loopToken++; document.getElementById("playBtn").textContent = "Pause"; stepLoop(loopToken); } });
-    document.getElementById("restartBtn").addEventListener("click", () => { repeatDone = 0; activeIndex = 0; isPlaying = true; ttsOn = true; loopToken++; document.getElementById("playBtn").textContent = "Pause"; stepLoop(loopToken); });
+    document.getElementById("hebrewBtn").addEventListener("click", () => {
+      showHebrew = !showHebrew;
+      trackBibleEvent("bible_original_toggle", { testament: getGaSection(), original: "hebrew_aramaic", enabled: showHebrew });
+      renderVerses();
+    });
+    document.getElementById("syriacBtn").addEventListener("click", () => {
+      showSyriac = !showSyriac;
+      trackBibleEvent("bible_original_toggle", { testament: getGaSection(), original: "syriac", enabled: showSyriac });
+      renderVerses();
+    });
+    document.getElementById("ttsBtn").addEventListener("click", () => {
+      ttsOn = !ttsOn;
+      trackBibleEvent("bible_tts_toggle", { testament: getGaSection(), enabled: ttsOn, lang: currentLang });
+      if (ttsOn) speakVerse(getFilteredVerses()[activeIndex], loopToken);
+      else { try { window.speechSynthesis?.cancel(); } catch {} }
+      syncDockUI();
+    });
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (isPlaying) {
+        trackBibleEvent("bible_play_pause", { testament: getGaSection(), book: currentBook, chapter: currentChapter });
+        stopLoop();
+      } else {
+        isPlaying = true; ttsOn = true; loopToken++;
+        document.getElementById("playBtn").textContent = "Pause";
+        trackBibleEvent("bible_play_start", { testament: getGaSection(), book: currentBook, chapter: currentChapter, lang: currentLang });
+        stepLoop(loopToken);
+      }
+    });
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      repeatDone = 0; activeIndex = 0; isPlaying = true; ttsOn = true; loopToken++;
+      document.getElementById("playBtn").textContent = "Pause";
+      trackBibleEvent("bible_restart", { testament: getGaSection(), book: currentBook, chapter: currentChapter, lang: currentLang });
+      stepLoop(loopToken);
+    });
     document.querySelectorAll(".scope-btn").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.scope; repeatEnabled = !(repeatEnabled && repeatScope === k); repeatScope = k; repeatDone = 0; syncDockUI(); }));
     document.querySelectorAll(".v-arrow").forEach((b) => b.addEventListener("click", () => {
       const d = Number(b.dataset.dir), k = b.dataset.counter, maxCh = getBookChapterCount(currentMode, currentBook);
