@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bhagavad Gita Reader</title>
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0NH1KVHHC"></script>
+  <script>
+    const GA_MEASUREMENT_ID = "G-W0NH1KVHHC";
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", GA_MEASUREMENT_ID, { send_page_view: true });
+    function trackGitaEvent(name, params = {}) {
+      if (typeof gtag === "function") gtag("event", name, params);
+    }
+  </script>
+
   <style>
     :root {
       --bg-1: #0d241c;
@@ -571,6 +585,7 @@
     function setLang(lang) {
       currentLang = lang;
       populateLanguageDropdown(langSearchInput.value);
+      trackGitaEvent("gita_lang_change", { lang: currentLang });
       renderGita();
     }
 
@@ -727,6 +742,7 @@
         el.addEventListener("click", () => {
           activeIndex = Number(el.dataset.idx) || 0;
           renderGita();
+          trackGitaEvent("gita_verse_select", { index: activeIndex, lang: currentLang });
           if (ttsOn && !isPlaying) speakVerse(getAllVerses()[activeIndex], loopToken);
         });
       });
@@ -815,12 +831,14 @@
         ttsOn = true;
         loopToken++;
         document.getElementById("playBtn").textContent = "Pause";
+        trackGitaEvent("gita_play_start", { lang: currentLang, part: partSelect.value });
         stepLoop(loopToken);
       }
     });
     document.getElementById("restartBtn").addEventListener("click", () => {
       repeatDone = 0; activeIndex = 0; isPlaying = true; ttsOn = true; loopToken++;
       document.getElementById("playBtn").textContent = "Pause";
+      trackGitaEvent("gita_restart", { lang: currentLang });
       stepLoop(loopToken);
     });
     document.getElementById("meaningBtn").addEventListener("click", () => { meaningOn = !meaningOn; renderGita(); });
