@@ -30,10 +30,31 @@
     .header-box h1 { margin: 0; font-size: clamp(20px, 4vw, 28px); color: #FFFFFF; }
     .header-box p { margin: 4px 0 0; color: #AEB4BC; font-family: Arial, sans-serif; font-size: 13px; }
     .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .lang-select {
-      padding: 9px 12px; background: #1a1a1a; color: #FFFFFF;
-      border: 1px solid #AEB4BC; border-radius: 10px; font-family: Arial, sans-serif; font-size: 13px;
+
+    /* Google Translate Widget styling */
+    .gt-wrap {
+      background: #1a1a1a; border: 1px solid #AEB4BC; border-radius: 10px;
+      padding: 6px 10px; display: flex; align-items: center; min-height: 40px;
     }
+    .goog-te-gadget {
+      font-family: Arial, sans-serif !important;
+      font-size: 12px !important;
+      color: #AEB4BC !important;
+    }
+    .goog-te-gadget .goog-te-combo {
+      background: #121212 !important;
+      color: #FFFFFF !important;
+      border: 1px solid #6c727a !important;
+      border-radius: 8px !important;
+      padding: 6px 10px !important;
+      font-size: 13px !important;
+      outline: none !important;
+      max-width: 220px;
+    }
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-balloon-frame { display: none !important; }
+    body { top: 0 !important; }
+
     .back-btn {
       padding: 10px 16px; background: linear-gradient(145deg, #5b6066, #3f444a, #292d32);
       color: #F1F3F5; border: 1.5px solid #bfc4c9; border-radius: 10px;
@@ -68,7 +89,6 @@
     .reader-subtitle { color: #AEB4BC; margin: 0 0 16px; font-size: 15px; }
     .reader-view h3 { color: #FFD700; font-size: 18px; margin: 20px 0 8px; }
     .reader-view p { margin: 0 0 12px; color: #e2e6ec; font-size: 16px; }
-    .status-note { font-family: Arial, sans-serif; font-size: 12px; color: #AEB4BC; margin-bottom: 12px; }
     .footer-note { text-align: center; margin-top: 32px; color: #FFD700; font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
   </style>
 </head>
@@ -80,16 +100,9 @@
         <p>BAS CHARITY INTERNATIONAL — Portals, Learning &amp; Reading Hub</p>
       </div>
       <div class="header-controls">
-        <select id="langSelect" class="lang-select" aria-label="Select language">
-          <option value="en">English</option>
-          <option value="ml">Malayalam (മലയാളം)</option>
-          <option value="hi">Hindi (हिन्दी)</option>
-          <option value="ta">Tamil (தமிழ்)</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="es">Spanish (Español)</option>
-          <option value="pt">Portuguese (Português)</option>
-          <option value="ur">Urdu (اردو)</option>
-        </select>
+        <div class="gt-wrap" title="Google Website Translator">
+          <div id="google_translate_element"></div>
+        </div>
         <a href="index.html" class="back-btn" id="homeLink">&larr; Home</a>
       </div>
     </div>
@@ -113,7 +126,6 @@
 
   <script>
     const TOTAL_ARTICLES = 15;
-    const LANG_KEYS = ["bas_selected_lang", "selectedLang", "lang", "googtrans"];
     const FALLBACK_ARTICLES = Array.from({ length: TOTAL_ARTICLES }, (_, i) => {
       const id = i + 1;
       return { id, tag: `${String(id).padStart(2, "0")} · Guide`, title: `Article ${id}`, subtitle: `article${id}.js not loaded yet.`, sections: [] };
@@ -121,90 +133,65 @@
 
     const articlesMap = new Map(FALLBACK_ARTICLES.map((a) => [a.id, a]));
     const loadedScripts = new Set();
-    const translationCache = new Map();
     let currentArticleId = null;
 
     const grid = document.getElementById("articlesGrid");
     const listSection = document.getElementById("listSection");
     const readerView = document.getElementById("readerView");
-    const langSelect = document.getElementById("langSelect");
 
     function trackEvent(name, params = {}) {
       if (typeof gtag === "function") gtag("event", name, params);
     }
 
-    function parseGoogTransCookie() {
+    function getCurrentLang() {
+      const combo = document.querySelector(".goog-te-combo");
+      if (combo && combo.value) return combo.value;
       const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
-      if (!match) return "";
-      const parts = decodeURIComponent(match[1]).split("/");
-      return (parts[2] || parts[1] || "").trim().toLowerCase();
-    }
-
-    function getSavedLanguage() {
-      const urlLang = new URLSearchParams(window.location.search).get("lang");
-      if (urlLang) return urlLang.toLowerCase();
-      for (const k of ["bas_selected_lang", "selectedLang", "lang"]) {
-        const v = localStorage.getItem(k);
-        if (v && v.trim()) return v.trim().toLowerCase();
+      if (match) {
+        const parts = decodeURIComponent(match[1]).split("/");
+        return (parts[2] || parts[1] || "en").toLowerCase();
       }
-      const cookieLang = parseGoogTransCookie();
-      if (cookieLang) return cookieLang;
       return "en";
     }
 
-    function saveLanguage(lang) {
-      const norm = (lang || "en").toLowerCase();
-      ["bas_selected_lang", "selectedLang", "lang"].forEach((k) => {
-        try { localStorage.setItem(k, norm); } catch (_) {}
-      });
-      document.documentElement.lang = norm;
-      document.getElementById("homeLink").href = `index.html?lang=${encodeURIComponent(norm)}`;
+    function syncLinksWithLang() {
+      const lang = getCurrentLang();
+      const q = lang && lang !== "en" ? `?lang=${encodeURIComponent(lang)}` : "";
+      document.getElementById("homeLink").href = `index.html${q}`;
       document.querySelectorAll("#portalsList a[data-href]").forEach((a) => {
-        a.href = `${a.dataset.href}?lang=${encodeURIComponent(norm)}`;
+        a.href = `${a.dataset.href}${q}`;
       });
     }
 
-    async function translateText(text, targetLang) {
-      if (!text || targetLang === "en") return text;
-      const cacheKey = `${targetLang}::${text}`;
-      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
-      const lsKey = `bas_tr_${cacheKey}`;
-      const saved = localStorage.getItem(lsKey);
-      if (saved) { translationCache.set(cacheKey, saved); return saved; }
-      try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=en|${encodeURIComponent(targetLang)}`);
-        const data = await res.json();
-        const tr = data?.responseData?.translatedText || text;
-        translationCache.set(cacheKey, tr);
-        try { localStorage.setItem(lsKey, tr); } catch (_) {}
-        return tr;
-      } catch (_) { return text; }
-    }
-
-    async function localizeArticle(article, lang) {
-      if (lang === "en") return article;
-      const title = await translateText(article.title, lang);
-      const subtitle = await translateText(article.subtitle, lang);
-      const sections = [];
-      for (const sec of (article.sections || [])) {
-        const heading = await translateText(sec.heading || "", lang);
-        const paragraphs = [];
-        for (const p of (sec.paragraphs || [])) paragraphs.push(await translateText(p, lang));
-        sections.push({ heading, paragraphs });
+    function triggerGoogleTranslateForCurrentContent() {
+      const lang = getCurrentLang();
+      syncLinksWithLang();
+      if (!lang || lang === "en") return;
+      const combo = document.querySelector(".goog-te-combo");
+      if (combo) {
+        if (combo.value !== lang) {
+          combo.value = lang;
+        }
+        combo.dispatchEvent(new Event("change"));
       }
-      return { ...article, title, subtitle, sections };
     }
 
-    async function renderGrid() {
-      const lang = getSavedLanguage();
-      const cards = await Promise.all(Array.from({ length: TOTAL_ARTICLES }, async (_, i) => {
+    function renderGrid() {
+      grid.innerHTML = Array.from({ length: TOTAL_ARTICLES }, (_, i) => {
         const id = i + 1;
-        const raw = articlesMap.get(id);
-        const title = lang === "en" ? raw.title : await translateText(raw.title, lang);
-        const subtitle = lang === "en" ? raw.subtitle : await translateText(raw.subtitle, lang);
-        return `<div class="card"><div><div class="tag">${raw.tag}</div><h3>${title}</h3><p>${subtitle}</p></div><button type="button" class="open-btn" data-id="${id}">Read &rarr;</button></div>`;
-      }));
-      grid.innerHTML = cards.join("");
+        const a = articlesMap.get(id);
+        return `
+          <div class="card">
+            <div>
+              <div class="tag">${a.tag}</div>
+              <h3>${a.title}</h3>
+              <p>${a.subtitle}</p>
+            </div>
+            <button type="button" class="open-btn" data-id="${id}">Read &rarr;</button>
+          </div>
+        `;
+      }).join("");
+      triggerGoogleTranslateForCurrentContent();
     }
 
     function loadScript(id) {
@@ -223,12 +210,14 @@
       });
     }
 
-    function renderArticleView(a, noteText = "") {
+    function renderArticleView(a) {
       listSection.style.display = "none";
       readerView.classList.add("active");
       readerView.innerHTML = `
-        <div class="reader-top"><span class="tag">${a.tag}</span><button type="button" class="back-btn" id="backToListBtn">&larr; All Articles</button></div>
-        ${noteText ? `<div class="status-note">${noteText}</div>` : ""}
+        <div class="reader-top">
+          <span class="tag">${a.tag}</span>
+          <button type="button" class="back-btn" id="backToListBtn">&larr; All Articles</button>
+        </div>
         <h2>${a.title}</h2>
         <p class="reader-subtitle">${a.subtitle}</p>
         ${(a.sections || []).map((s) => `<h3>${s.heading}</h3>${(s.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}`).join("")}
@@ -238,25 +227,22 @@
         readerView.classList.remove("active");
         readerView.innerHTML = "";
         listSection.style.display = "block";
+        triggerGoogleTranslateForCurrentContent();
       });
+      triggerGoogleTranslateForCurrentContent();
     }
 
     async function openArticle(id) {
       currentArticleId = id;
-      const lang = getSavedLanguage();
       await loadScript(id);
-      const raw = articlesMap.get(id) || FALLBACK_ARTICLES[0];
-      trackEvent("article_view", { article_id: raw.id, article_title: raw.title, article_tag: raw.tag, language: lang });
-      renderArticleView(raw, lang !== "en" ? "Translating..." : "");
-      if (lang !== "en") {
-        const loc = await localizeArticle(raw, lang);
-        if (currentArticleId === id) renderArticleView(loc, `Language: ${lang.toUpperCase()}`);
-      }
+      const a = articlesMap.get(id) || FALLBACK_ARTICLES[0];
+      trackEvent("article_view", { article_id: a.id, article_title: a.title, article_tag: a.tag, language: getCurrentLang() });
+      renderArticleView(a);
     }
 
     document.getElementById("portalsList").addEventListener("click", (e) => {
       const card = e.target.closest(".card[data-portal]");
-      if (card) trackEvent("scripture_view", { book_name: card.dataset.portal, language: getSavedLanguage() });
+      if (card) trackEvent("scripture_view", { book_name: card.dataset.portal, language: getCurrentLang() });
     });
 
     grid.addEventListener("click", (e) => {
@@ -264,20 +250,44 @@
       if (btn) openArticle(Number(btn.dataset.id));
     });
 
-    langSelect.addEventListener("change", async (e) => {
-      saveLanguage(e.target.value);
-      await renderGrid();
-      if (currentArticleId !== null) openArticle(currentArticleId);
-    });
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: "en",
+          autoDisplay: false
+        },
+        "google_translate_element"
+      );
+
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      if (urlLang && urlLang !== "en") {
+        document.cookie = `googtrans=/en/${urlLang};path=/`;
+      }
+
+      const poll = setInterval(() => {
+        const combo = document.querySelector(".goog-te-combo");
+        if (combo) {
+          clearInterval(poll);
+          if (urlLang && urlLang !== "en" && combo.value !== urlLang) {
+            combo.value = urlLang;
+            combo.dispatchEvent(new Event("change"));
+          }
+          combo.addEventListener("change", () => {
+            syncLinksWithLang();
+            trackEvent("language_change", { language: combo.value || "en", page: "articles" });
+          });
+          syncLinksWithLang();
+        }
+      }, 250);
+      setTimeout(() => clearInterval(poll), 10000);
+    }
 
     (async function init() {
-      const initialLang = getSavedLanguage();
-      saveLanguage(initialLang);
-      if ([...langSelect.options].some((o) => o.value === initialLang)) langSelect.value = initialLang;
       renderGrid();
       await Promise.all(Array.from({ length: TOTAL_ARTICLES }, (_, i) => loadScript(i + 1)));
-      await renderGrid();
+      renderGrid();
     })();
   </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
