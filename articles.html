@@ -4,15 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Useful Articles — BAS Charity International</title>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0NH1KVHHC"></script>
+  <script>
+    const GA_MEASUREMENT_ID = "G-W0NH1KVHHC";
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", GA_MEASUREMENT_ID, { send_page_view: true });
+  </script>
+
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 20px 12px 56px;
-      background: #050505;
-      color: #F1F3F5;
-      font-family: Georgia, Arial, serif;
-      line-height: 1.65;
+      margin: 0; padding: 20px 12px 56px;
+      background: #050505; color: #F1F3F5;
+      font-family: Georgia, Arial, serif; line-height: 1.65;
     }
     .container { width: 96%; max-width: 900px; margin: 0 auto; }
     .header-box {
@@ -22,11 +29,15 @@
     }
     .header-box h1 { margin: 0; font-size: clamp(20px, 4vw, 28px); color: #FFFFFF; }
     .header-box p { margin: 4px 0 0; color: #AEB4BC; font-family: Arial, sans-serif; font-size: 13px; }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lang-select {
+      padding: 9px 12px; background: #1a1a1a; color: #FFFFFF;
+      border: 1px solid #AEB4BC; border-radius: 10px; font-family: Arial, sans-serif; font-size: 13px;
+    }
     .back-btn {
       padding: 10px 16px; background: linear-gradient(145deg, #5b6066, #3f444a, #292d32);
       color: #F1F3F5; border: 1.5px solid #bfc4c9; border-radius: 10px;
-      text-decoration: none; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700;
-      cursor: pointer;
+      text-decoration: none; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .section-title {
       margin: 24px 0 12px; font-size: 18px; color: #FFD700; letter-spacing: 0.6px;
@@ -36,8 +47,7 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .card {
       background: #121212; border: 1px solid #AEB4BC; border-left: 6px solid #AEB4BC;
-      border-radius: 14px; padding: 18px; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 12px;
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .tag { font-family: Arial, sans-serif; font-size: 11.5px; color: #FFD700; letter-spacing: 0.4px; margin-bottom: 4px; }
     .card h2, .card h3 { margin: 0 0 6px; color: #FFFFFF; font-size: 19px; }
@@ -46,12 +56,10 @@
       align-self: flex-start; padding: 9px 16px;
       background: linear-gradient(145deg, #5b6066, #3f444a, #292d32);
       color: #00FF66; border: 1px solid #bfc4c9; border-radius: 9px;
-      text-decoration: none; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700;
-      cursor: pointer;
+      text-decoration: none; font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .reader-view {
-      display: none;
-      background: #121212; border: 1px solid #AEB4BC; border-left: 6px solid #FFD700;
+      display: none; background: #121212; border: 1px solid #AEB4BC; border-left: 6px solid #FFD700;
       border-radius: 14px; padding: 22px; margin-top: 16px;
     }
     .reader-view.active { display: block; }
@@ -60,10 +68,8 @@
     .reader-subtitle { color: #AEB4BC; margin: 0 0 16px; font-size: 15px; }
     .reader-view h3 { color: #FFD700; font-size: 18px; margin: 20px 0 8px; }
     .reader-view p { margin: 0 0 12px; color: #e2e6ec; font-size: 16px; }
-    .footer-note {
-      text-align: center; margin-top: 32px; color: #FFD700;
-      font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px;
-    }
+    .status-note { font-family: Arial, sans-serif; font-size: 12px; color: #AEB4BC; margin-bottom: 12px; }
+    .footer-note { text-align: center; margin-top: 32px; color: #FFD700; font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
   </style>
 </head>
 <body>
@@ -73,16 +79,28 @@
         <h1>USEFUL ARTICLES</h1>
         <p>BAS CHARITY INTERNATIONAL — Portals, Learning &amp; Reading Hub</p>
       </div>
-      <a href="index.html" class="back-btn">&larr; Home</a>
+      <div class="header-controls">
+        <select id="langSelect" class="lang-select" aria-label="Select language">
+          <option value="en">English</option>
+          <option value="ml">Malayalam (മലയാളം)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="ta">Tamil (தமிழ்)</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="pt">Portuguese (Português)</option>
+          <option value="ur">Urdu (اردو)</option>
+        </select>
+        <a href="index.html" class="back-btn" id="homeLink">&larr; Home</a>
+      </div>
     </div>
 
     <div id="listSection">
       <div class="section-title">Portals &amp; Learning</div>
-      <div class="stack">
-        <div class="card"><div><h2>Al-Quran</h2><p>Read &amp; explore the Holy Quran portal.</p></div><a class="open-btn" href="quran.html">Open &rarr;</a></div>
-        <div class="card"><div><h2>Bhagavad Gita</h2><p>Read &amp; explore the Bhagavad Gita portal (API / reader ready).</p></div><a class="open-btn" href="gita.html">Open &rarr;</a></div>
-        <div class="card"><div><h2>Holy Bible</h2><p>Read &amp; explore the Holy Bible portal (API / reader ready).</p></div><a class="open-btn" href="bible.html">Open &rarr;</a></div>
-        <div class="card"><div><h2>Free Hypnotic Spoken English</h2><p>Spoken English learning portal &amp; practice lessons.</p></div><a class="open-btn" href="spoken-english.html">Open &rarr;</a></div>
+      <div class="stack" id="portalsList">
+        <div class="card" data-portal="Quran"><div><h2>Al-Quran</h2><p>Read &amp; explore the Holy Quran portal.</p></div><a class="open-btn" data-href="quran.html" href="quran.html">Open &rarr;</a></div>
+        <div class="card" data-portal="Bhagavad Gita"><div><h2>Bhagavad Gita</h2><p>Read &amp; explore the Bhagavad Gita portal (API / reader ready).</p></div><a class="open-btn" data-href="gita.html" href="gita.html">Open &rarr;</a></div>
+        <div class="card" data-portal="Bible"><div><h2>Holy Bible</h2><p>Read &amp; explore the Holy Bible portal (API / reader ready).</p></div><a class="open-btn" data-href="bible.html" href="bible.html">Open &rarr;</a></div>
+        <div class="card" data-portal="Spoken English"><div><h2>Free Hypnotic Spoken English</h2><p>Spoken English learning portal &amp; practice lessons.</p></div><a class="open-btn" data-href="spoken-english.html" href="spoken-english.html">Open &rarr;</a></div>
       </div>
 
       <div class="section-title">Articles (1–15)</div>
@@ -90,45 +108,103 @@
     </div>
 
     <article class="reader-view" id="readerView"></article>
-
     <div class="footer-note">YOUR PURCHASE SATISFIES A HUNGER&trade;</div>
   </div>
 
   <script>
     const TOTAL_ARTICLES = 15;
+    const LANG_KEYS = ["bas_selected_lang", "selectedLang", "lang", "googtrans"];
     const FALLBACK_ARTICLES = Array.from({ length: TOTAL_ARTICLES }, (_, i) => {
       const id = i + 1;
-      return {
-        id,
-        tag: `${String(id).padStart(2, "0")} · Guide`,
-        title: `Article ${id}`,
-        subtitle: `article${id}.js not loaded yet.`,
-        sections: []
-      };
+      return { id, tag: `${String(id).padStart(2, "0")} · Guide`, title: `Article ${id}`, subtitle: `article${id}.js not loaded yet.`, sections: [] };
     });
 
     const articlesMap = new Map(FALLBACK_ARTICLES.map((a) => [a.id, a]));
     const loadedScripts = new Set();
+    const translationCache = new Map();
+    let currentArticleId = null;
 
     const grid = document.getElementById("articlesGrid");
     const listSection = document.getElementById("listSection");
     const readerView = document.getElementById("readerView");
+    const langSelect = document.getElementById("langSelect");
 
-    function renderGrid() {
-      grid.innerHTML = Array.from({ length: TOTAL_ARTICLES }, (_, i) => {
+    function trackEvent(name, params = {}) {
+      if (typeof gtag === "function") gtag("event", name, params);
+    }
+
+    function parseGoogTransCookie() {
+      const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+      if (!match) return "";
+      const parts = decodeURIComponent(match[1]).split("/");
+      return (parts[2] || parts[1] || "").trim().toLowerCase();
+    }
+
+    function getSavedLanguage() {
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      if (urlLang) return urlLang.toLowerCase();
+      for (const k of ["bas_selected_lang", "selectedLang", "lang"]) {
+        const v = localStorage.getItem(k);
+        if (v && v.trim()) return v.trim().toLowerCase();
+      }
+      const cookieLang = parseGoogTransCookie();
+      if (cookieLang) return cookieLang;
+      return "en";
+    }
+
+    function saveLanguage(lang) {
+      const norm = (lang || "en").toLowerCase();
+      ["bas_selected_lang", "selectedLang", "lang"].forEach((k) => {
+        try { localStorage.setItem(k, norm); } catch (_) {}
+      });
+      document.documentElement.lang = norm;
+      document.getElementById("homeLink").href = `index.html?lang=${encodeURIComponent(norm)}`;
+      document.querySelectorAll("#portalsList a[data-href]").forEach((a) => {
+        a.href = `${a.dataset.href}?lang=${encodeURIComponent(norm)}`;
+      });
+    }
+
+    async function translateText(text, targetLang) {
+      if (!text || targetLang === "en") return text;
+      const cacheKey = `${targetLang}::${text}`;
+      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+      const lsKey = `bas_tr_${cacheKey}`;
+      const saved = localStorage.getItem(lsKey);
+      if (saved) { translationCache.set(cacheKey, saved); return saved; }
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=en|${encodeURIComponent(targetLang)}`);
+        const data = await res.json();
+        const tr = data?.responseData?.translatedText || text;
+        translationCache.set(cacheKey, tr);
+        try { localStorage.setItem(lsKey, tr); } catch (_) {}
+        return tr;
+      } catch (_) { return text; }
+    }
+
+    async function localizeArticle(article, lang) {
+      if (lang === "en") return article;
+      const title = await translateText(article.title, lang);
+      const subtitle = await translateText(article.subtitle, lang);
+      const sections = [];
+      for (const sec of (article.sections || [])) {
+        const heading = await translateText(sec.heading || "", lang);
+        const paragraphs = [];
+        for (const p of (sec.paragraphs || [])) paragraphs.push(await translateText(p, lang));
+        sections.push({ heading, paragraphs });
+      }
+      return { ...article, title, subtitle, sections };
+    }
+
+    async function renderGrid() {
+      const lang = getSavedLanguage();
+      const cards = await Promise.all(Array.from({ length: TOTAL_ARTICLES }, async (_, i) => {
         const id = i + 1;
-        const a = articlesMap.get(id);
-        return `
-          <div class="card">
-            <div>
-              <div class="tag">${a.tag || `${String(id).padStart(2, "0")} · Guide`}</div>
-              <h3>${a.title || `Article ${id}`}</h3>
-              <p>${a.subtitle || ""}</p>
-            </div>
-            <button type="button" class="open-btn" data-id="${id}">Read &rarr;</button>
-          </div>
-        `;
-      }).join("");
+        const raw = articlesMap.get(id);
+        const title = lang === "en" ? raw.title : await translateText(raw.title, lang);
+        const subtitle = lang === "en" ? raw.subtitle : await translateText(raw.subtitle, lang);
+        return `<div class="card"><div><div class="tag">${raw.tag}</div><h3>${title}</h3><p>${subtitle}</p></div><button type="button" class="open-btn" data-id="${id}">Read &rarr;</button></div>`;
+      }));
+      grid.innerHTML = cards.join("");
     }
 
     function loadScript(id) {
@@ -139,9 +215,7 @@
         s.onload = () => {
           loadedScripts.add(id);
           const data = window[`ARTICLE_${id}`];
-          if (data && typeof data === "object") {
-            articlesMap.set(id, { id, ...data });
-          }
+          if (data && typeof data === "object") articlesMap.set(id, { id, ...data });
           resolve();
         };
         s.onerror = () => resolve();
@@ -149,46 +223,61 @@
       });
     }
 
-    function renderArticleView(a) {
+    function renderArticleView(a, noteText = "") {
       listSection.style.display = "none";
       readerView.classList.add("active");
       readerView.innerHTML = `
-        <div class="reader-top">
-          <span class="tag">${a.tag || `${String(a.id).padStart(2, "0")} · Guide`}</span>
-          <button type="button" class="back-btn" id="backToListBtn">&larr; All Articles</button>
-        </div>
-        <h2>${a.title || `Article ${a.id}`}</h2>
-        <p class="reader-subtitle">${a.subtitle || ""}</p>
-        ${(a.sections || []).map((s) => `
-          <h3>${s.heading || ""}</h3>
-          ${(s.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}
-        `).join("")}
+        <div class="reader-top"><span class="tag">${a.tag}</span><button type="button" class="back-btn" id="backToListBtn">&larr; All Articles</button></div>
+        ${noteText ? `<div class="status-note">${noteText}</div>` : ""}
+        <h2>${a.title}</h2>
+        <p class="reader-subtitle">${a.subtitle}</p>
+        ${(a.sections || []).map((s) => `<h3>${s.heading}</h3>${(s.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}`).join("")}
       `;
-      document.getElementById("backToListBtn").addEventListener("click", closeArticle);
+      document.getElementById("backToListBtn").addEventListener("click", () => {
+        currentArticleId = null;
+        readerView.classList.remove("active");
+        readerView.innerHTML = "";
+        listSection.style.display = "block";
+      });
     }
 
     async function openArticle(id) {
+      currentArticleId = id;
+      const lang = getSavedLanguage();
       await loadScript(id);
-      const a = articlesMap.get(id) || FALLBACK_ARTICLES[0];
-      renderArticleView(a);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const raw = articlesMap.get(id) || FALLBACK_ARTICLES[0];
+      trackEvent("article_view", { article_id: raw.id, article_title: raw.title, article_tag: raw.tag, language: lang });
+      renderArticleView(raw, lang !== "en" ? "Translating..." : "");
+      if (lang !== "en") {
+        const loc = await localizeArticle(raw, lang);
+        if (currentArticleId === id) renderArticleView(loc, `Language: ${lang.toUpperCase()}`);
+      }
     }
 
-    function closeArticle() {
-      readerView.classList.remove("active");
-      readerView.innerHTML = "";
-      listSection.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    document.getElementById("portalsList").addEventListener("click", (e) => {
+      const card = e.target.closest(".card[data-portal]");
+      if (card) trackEvent("scripture_view", { book_name: card.dataset.portal, language: getSavedLanguage() });
+    });
 
     grid.addEventListener("click", (e) => {
       const btn = e.target.closest(".open-btn");
-      if (!btn) return;
-      openArticle(Number(btn.dataset.id));
+      if (btn) openArticle(Number(btn.dataset.id));
     });
 
-    renderGrid();
-    Promise.all(Array.from({ length: TOTAL_ARTICLES }, (_, i) => loadScript(i + 1))).then(renderGrid);
+    langSelect.addEventListener("change", async (e) => {
+      saveLanguage(e.target.value);
+      await renderGrid();
+      if (currentArticleId !== null) openArticle(currentArticleId);
+    });
+
+    (async function init() {
+      const initialLang = getSavedLanguage();
+      saveLanguage(initialLang);
+      if ([...langSelect.options].some((o) => o.value === initialLang)) langSelect.value = initialLang;
+      renderGrid();
+      await Promise.all(Array.from({ length: TOTAL_ARTICLES }, (_, i) => loadScript(i + 1)));
+      await renderGrid();
+    })();
   </script>
 </body>
 </html>
