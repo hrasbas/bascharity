@@ -1991,84 +1991,42 @@ document.addEventListener('DOMContentLoaded', function () {
 🌐 All Languages : <span id="google_translate_element"></span>
 </div>
 </div>
-<style>
-  .bas-articles-wrap,
-  .bas-articles-wrap * {
-    box-sizing: border-box;
-  }
-
-  .bas-articles-wrap {
-    width: 100%;
-    max-width: 100%;
-    margin: 12px 0;
-    padding: 14px;
-    background: #141414;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-
-  .bas-articles-main,
-  .bas-articles-sub {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    text-decoration: none;
-    color: #ffffff;
-    border-radius: 10px;
-  }
-
-  .bas-articles-main {
-    padding: 12px 14px;
-    background: #1e1e1e;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    font-weight: 600;
-  }
-
-  .bas-articles-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
-    width: 100%;
-  }
-
-  .bas-articles-sub {
-    padding: 11px 14px;
-    background: #191919;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.95rem;
-  }
-
-  .bas-articles-arrow {
-    flex-shrink: 0;
-    opacity: 0.85;
-  }
-</style>
-
-<div class="bas-articles-wrap">
-  <a class="bas-articles-main" href="#other-useful-articles">
-    <span>Other Useful Articles</span>
-    <span class="bas-articles-arrow">→</span>
+<div class="bas-articles-bar" style="width:96%;max-width:900px;margin:14px auto;background:#121518;border:1px solid rgba(212,175,55,0.45);border-radius:14px;padding:12px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;">
+  <a href="articles.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:linear-gradient(135deg,#1d232a,#14181d);border:1px solid rgba(212,175,55,0.55);border-left:4px solid #38bdf8;border-radius:10px;padding:11px 14px;margin-bottom:10px;color:#f8fafc;">
+    <span style="min-width:0;">
+      <span style="display:block;font-size:15px;font-weight:800;color:#ffe699;">Other Useful Articles</span>
+      <span style="display:block;font-size:11.5px;color:#cbd5e1;">External reading resources &amp; sacred texts</span>
+    </span>
+    <span style="flex-shrink:0;font-size:20px;font-weight:900;color:#38bdf8;">➜</span>
   </a>
 
-  <div class="bas-articles-grid">
-    <a class="bas-articles-sub" href="#quran">
-      <span>ഖുർആൻ</span>
-      <span class="bas-articles-arrow">→</span>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <a href="quran.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:linear-gradient(135deg,#102a23,#173b31);border:1px solid rgba(52,211,153,0.55);border-left:4px solid #10b981;border-radius:10px;padding:10px 13px;color:#ecfdf5;">
+      <span style="min-width:0;">
+        <span style="display:block;font-size:13.5px;font-weight:800;color:#6ee7b7;">Quran</span>
+        <span style="display:block;font-size:11px;line-height:1.4;color:#d1fae5;">Recitation by different Qaris in all languages &amp; translation in all world languages</span>
+      </span>
+      <span style="flex-shrink:0;font-size:18px;font-weight:900;color:#34d399;">➔</span>
     </a>
-    <a class="bas-articles-sub" href="#bhagavad-gita">
-      <span>ഭഗവത്ഗീത</span>
-      <span class="bas-articles-arrow">→</span>
+
+    <a href="gita.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:linear-gradient(135deg,#2d1d0c,#422910);border:1px solid rgba(251,191,36,0.55);border-left:4px solid #f59e0b;border-radius:10px;padding:10px 13px;color:#fffbeb;">
+      <span style="min-width:0;">
+        <span style="display:block;font-size:13.5px;font-weight:800;color:#fcd34d;">Bhagavad Gita</span>
+        <span style="display:block;font-size:11px;line-height:1.4;color:#fef3c7;">Read &amp; recitation in all world languages</span>
+      </span>
+      <span style="flex-shrink:0;font-size:18px;font-weight:900;color:#fbbf24;">➔</span>
     </a>
-    <a class="bas-articles-sub" href="#bible">
-      <span>ബൈബിൾ</span>
-      <span class="bas-articles-arrow">→</span>
+
+    <a href="bible.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:linear-gradient(135deg,#13213a,#1b3154);border:1px solid rgba(96,165,250,0.55);border-left:4px solid #3b82f6;border-radius:10px;padding:10px 13px;color:#eff6ff;">
+      <span style="min-width:0;">
+        <span style="display:block;font-size:13.5px;font-weight:800;color:#93c5fd;">Bible &amp; Torah</span>
+        <span style="display:block;font-size:11px;line-height:1.4;color:#dbeafe;">Old Testament, New Testament &amp; Torah — available in all world languages</span>
+      </span>
+      <span style="flex-shrink:0;font-size:18px;font-weight:900;color:#60a5fa;">➔</span>
     </a>
   </div>
 </div>
+
 
   <a href="articles.html" style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.35);border-left:4px solid #38bdf8;border-radius:10px;padding:10px 12px;color:#f3f4f6;">
     <span style="min-width:0;">
