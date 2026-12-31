@@ -499,7 +499,7 @@
   </div>
 
   <header class="topbar">
-    <div class="brand">BAS CHARITY QURAN <span>| Hifz</span></div>
+    <div class="brand">ഖുർആൻ <span>| BAS Charity Hifz</span></div>
     <div class="meta-pill" id="statusPill">Repeat: Off • P.1</div>
   </header>
 
@@ -660,12 +660,21 @@
     const STORAGE_KEY = "bas_quran_state_v4";
     const BISMILLAH_REGEX = /^بِسْمِ\s+ٱ?للَّ?هِ\s+ٱ?لرَّحْمَ[ٰـ]?نِ\s+ٱ?لرَّحِيمِ\s*/;
 
-    const EDITION_MAP = {
+    let EDITION_MAP = {
       ml: { code: "ml.abdulhameed", speech: "ml-IN", label: "Malayalam" },
       en: { code: "en.sahih", speech: "en-US", label: "English" },
       ur: { code: "ur.junagarhi", speech: "ur-PK", label: "Urdu" },
       hi: { code: "hi.hindi", speech: "hi-IN", label: "Hindi" },
       ta: { code: "ta.tamil", speech: "ta-IN", label: "Tamil" }
+    };
+
+    const LANG_SPEECH_MAP = {
+      ar: "ar-SA", en: "en-US", ml: "ml-IN", ur: "ur-PK", hi: "hi-IN", ta: "ta-IN",
+      bn: "bn-BD", id: "id-ID", ms: "ms-MY", tr: "tr-TR", fa: "fa-IR", fr: "fr-FR",
+      de: "de-DE", es: "es-ES", pt: "pt-PT", ru: "ru-RU", zh: "zh-CN", ja: "ja-JP",
+      ko: "ko-KR", sw: "sw-KE", ha: "ha-NG", so: "so-SO", am: "am-ET", az: "az-AZ",
+      uz: "uz-UZ", ku: "ku-TR", nl: "nl-NL", it: "it-IT", sv: "sv-SE", no: "nb-NO",
+      th: "th-TH", vi: "vi-VN", sq: "sq-AL", bs: "bs-BA", cs: "cs-CZ", ro: "ro-RO"
     };
 
     const stage = document.getElementById("stage");
@@ -884,7 +893,7 @@
       syncUI();
 
       await speakText(primary, meta.speech);
-      if (plusEnglish && selectedLang !== "en") {
+      if (plusEnglish && selectedLang !== "en" && selectedLang !== "en.sahih") {
         await speakText(en, "en-US");
       }
 
@@ -897,7 +906,7 @@
       const meta = EDITION_MAP[selectedLang] || EDITION_MAP.ml;
       meaningTitle.textContent = `Ayah ${a?.numberInSurah || index + 1} • Page ${a?.page || 1}`;
       meaningMl.textContent = primaryTrans[index] || `${meta.label} meaning not available.`;
-      const showEn = plusEnglish && selectedLang !== "en";
+      const showEn = plusEnglish && selectedLang !== "en" && selectedLang !== "en.sahih";
       meaningEn.style.display = showEn ? "block" : "none";
       meaningEn.textContent = showEn ? (englishTrans[index] || "English meaning not available.") : "";
       if (meaningOn && ttsOn) {
@@ -986,6 +995,54 @@
       }
     });
 
+    async function loadAllTranslations(preferredKey = "ml") {
+      try {
+        const res = await fetch("https://api.alquran.cloud/v1/edition?format=text&type=translation");
+        const json = await res.json();
+        if (Array.isArray(json?.data) && json.data.length) {
+          const map = {};
+          const items = [];
+          json.data.forEach(ed => {
+            const key = ed.identifier;
+            const langCode = (ed.language || "en").toLowerCase();
+            const speech = LANG_SPEECH_MAP[langCode] || `${langCode}-${langCode.toUpperCase()}`;
+            const label = `${ed.englishName || ed.name} (${langCode})`;
+            map[key] = { code: ed.identifier, speech, label, lang: langCode };
+            items.push({ key, label, lang: langCode });
+          });
+
+          // Pin Malayalam & English near top if present
+          const priority = ["ml.abdulhameed", "en.sahih"];
+          items.sort((a, b) => {
+            const pa = priority.indexOf(a.key);
+            const pb = priority.indexOf(b.key);
+            if (pa !== -1 || pb !== -1) {
+              if (pa === -1) return 1;
+              if (pb === -1) return -1;
+              return pa - pb;
+            }
+            return a.label.localeCompare(b.label);
+          });
+
+          EDITION_MAP = map;
+          langSelect.innerHTML = items.map(it =>
+            `<option value="${it.key}">${it.label}</option>`
+          ).join("");
+
+          if (EDITION_MAP[preferredKey]) {
+            langSelect.value = preferredKey;
+          } else if (preferredKey === "ml" && EDITION_MAP["ml.abdulhameed"]) {
+            langSelect.value = "ml.abdulhameed";
+          } else if (preferredKey === "en" && EDITION_MAP["en.sahih"]) {
+            langSelect.value = "en.sahih";
+          }
+          selectedLang = langSelect.value;
+          return;
+        }
+      } catch {}
+      // Fallback keeps the 5 built-in languages if offline
+    }
+
     async function loadSurahs() {
       try {
         const res = await fetch("https://api.alquran.cloud/v1/surah");
@@ -1022,14 +1079,14 @@
         const requests = [
           fetch(`https://api.alquran.cloud/v1/surah/${sNum}/${meta.code}`).catch(() => null)
         ];
-        if (plusEnglish && selectedLang !== "en") {
+        if (plusEnglish && selectedLang !== "en" && selectedLang !== "en.sahih") {
           requests.push(fetch(`https://api.alquran.cloud/v1/surah/${sNum}/en.sahih`).catch(() => null));
         }
         const results = await Promise.all(requests);
         primaryTrans = results[0] && results[0].ok ? (await results[0].json()).data.ayahs.map(a => a.text) : [];
         if (results[1] && results[1].ok) {
           englishTrans = (await results[1].json()).data.ayahs.map(a => a.text);
-        } else if (selectedLang === "en") {
+        } else if (selectedLang === "en" || selectedLang === "en.sahih") {
           englishTrans = primaryTrans;
         } else {
           englishTrans = [];
@@ -1306,10 +1363,11 @@
         if (saved.sleeping) document.body.classList.add("sleep-mode");
       }
 
-      langSelect.value = selectedLang;
       applyTheme();
       syncUI();
-      await Promise.all([loadSurahs(), loadReciters(saved?.reciter)]);
+      await Promise.all([loadSurahs(), loadReciters(saved?.reciter), loadAllTranslations(selectedLang)]);
+      langSelect.value = EDITION_MAP[selectedLang] ? selectedLang : (Object.keys(EDITION_MAP)[0] || "ml");
+      selectedLang = langSelect.value;
       await loadSurah(saved?.surah || 1, reciterSelect.value, saved?.currentIndex || 0, saved);
     })();
   </script>
