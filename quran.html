@@ -995,27 +995,94 @@
       }
     });
 
+    const PREFERRED_EDITIONS = {
+      ml: "ml.abdulhameed",
+      en: "en.sahih",
+      ur: "ur.junagarhi",
+      hi: "hi.hindi",
+      ta: "ta.tamil",
+      bn: "bn.bengali",
+      id: "id.indonesian",
+      ms: "ms.basmeih",
+      tr: "tr.diyanet",
+      fa: "fa.fooladvand",
+      fr: "fr.hamidullah",
+      de: "de.bubenheim",
+      es: "es.cortes",
+      pt: "pt.elhayek",
+      ru: "ru.kuliev",
+      zh: "zh.jian",
+      ja: "ja.japanese",
+      ko: "ko.korean",
+      sw: "sw.barwani",
+      ha: "ha.gumi",
+      so: "so.abduh",
+      am: "am.sadiq",
+      az: "az.mammadaliyev",
+      uz: "uz.sodik",
+      nl: "nl.keyzer",
+      it: "it.piccardo",
+      sv: "sv.bernstrom",
+      no: "nb.bergen",
+      th: "th.thai",
+      vi: "vi.pham",
+      sq: "sq.ahmeti",
+      bs: "bs.korkut",
+      cs: "cs.hrbek",
+      ro: "ro.grigore"
+    };
+
+    function getLanguageName(langCode) {
+      const code = (langCode || "en").toLowerCase();
+      try {
+        if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+          const dn = new Intl.DisplayNames(["en"], { type: "language" });
+          const name = dn.of(code);
+          if (name && name.toLowerCase() !== code) return name;
+        }
+      } catch {}
+      const fallback = {
+        ml: "Malayalam", en: "English", ur: "Urdu", hi: "Hindi", ta: "Tamil",
+        bn: "Bengali", id: "Indonesian", ms: "Malay", tr: "Turkish", fa: "Persian",
+        fr: "French", de: "German", es: "Spanish", pt: "Portuguese", ru: "Russian",
+        zh: "Chinese", ja: "Japanese", ko: "Korean", sw: "Swahili", ha: "Hausa",
+        so: "Somali", am: "Amharic", az: "Azerbaijani", uz: "Uzbek", nl: "Dutch",
+        it: "Italian", sv: "Swedish", no: "Norwegian", th: "Thai", vi: "Vietnamese",
+        sq: "Albanian", bs: "Bosnian", cs: "Czech", ro: "Romanian", ar: "Arabic"
+      };
+      return fallback[code] || code.toUpperCase();
+    }
+
     async function loadAllTranslations(preferredKey = "ml") {
       try {
         const res = await fetch("https://api.alquran.cloud/v1/edition?format=text&type=translation");
         const json = await res.json();
         if (Array.isArray(json?.data) && json.data.length) {
-          const map = {};
-          const items = [];
+          const byLang = new Map();
           json.data.forEach(ed => {
-            const key = ed.identifier;
             const langCode = (ed.language || "en").toLowerCase();
-            const speech = LANG_SPEECH_MAP[langCode] || `${langCode}-${langCode.toUpperCase()}`;
-            const label = `${ed.englishName || ed.name} (${langCode})`;
-            map[key] = { code: ed.identifier, speech, label, lang: langCode };
-            items.push({ key, label, lang: langCode });
+            if (!byLang.has(langCode)) {
+              byLang.set(langCode, []);
+            }
+            byLang.get(langCode).push(ed);
           });
 
-          // Pin Malayalam & English near top if present
-          const priority = ["ml.abdulhameed", "en.sahih"];
+          const map = {};
+          const items = [];
+          byLang.forEach((eds, langCode) => {
+            const preferredId = PREFERRED_EDITIONS[langCode];
+            const chosen = eds.find(e => e.identifier === preferredId) || eds[0];
+            if (!chosen) return;
+            const speech = LANG_SPEECH_MAP[langCode] || `${langCode}-${langCode.toUpperCase()}`;
+            const label = getLanguageName(langCode);
+            map[langCode] = { code: chosen.identifier, speech, label, lang: langCode };
+            items.push({ key: langCode, label });
+          });
+
+          const pinOrder = ["ml", "en"];
           items.sort((a, b) => {
-            const pa = priority.indexOf(a.key);
-            const pb = priority.indexOf(b.key);
+            const pa = pinOrder.indexOf(a.key);
+            const pb = pinOrder.indexOf(b.key);
             if (pa !== -1 || pb !== -1) {
               if (pa === -1) return 1;
               if (pb === -1) return -1;
@@ -1029,18 +1096,21 @@
             `<option value="${it.key}">${it.label}</option>`
           ).join("");
 
-          if (EDITION_MAP[preferredKey]) {
-            langSelect.value = preferredKey;
-          } else if (preferredKey === "ml" && EDITION_MAP["ml.abdulhameed"]) {
-            langSelect.value = "ml.abdulhameed";
-          } else if (preferredKey === "en" && EDITION_MAP["en.sahih"]) {
-            langSelect.value = "en.sahih";
+          let targetKey = preferredKey;
+          if (targetKey && targetKey.includes(".")) {
+            targetKey = targetKey.split(".")[0];
+          }
+          if (EDITION_MAP[targetKey]) {
+            langSelect.value = targetKey;
+          } else if (EDITION_MAP.ml) {
+            langSelect.value = "ml";
+          } else if (items.length) {
+            langSelect.value = items[0].key;
           }
           selectedLang = langSelect.value;
           return;
         }
       } catch {}
-      // Fallback keeps the 5 built-in languages if offline
     }
 
     async function loadSurahs() {
