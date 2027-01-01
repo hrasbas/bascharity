@@ -1,5 +1,5 @@
  // Cache Name & Versioning
-const CACHE_NAME = 'bas-charity-v1';
+const CACHE_NAME = 'bas-charity-v2';
 
 // ഓഫ്ലൈനിൽ ലഭിക്കേണ്ട പ്രധാന ഫയലുകൾ
 const ASSETS_TO_CACHE = [
